@@ -8,8 +8,14 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-# Runs as an unprivileged user on port 8080
-FROM nginxinc/nginx-unprivileged:stable-alpine
+# Runs as an unprivileged user on port 8080. Mainline: nginx's security fixes land there first
+# (stable is patched later), and the console needs nothing stable has that mainline lacks.
+FROM nginxinc/nginx-unprivileged:mainline-alpine
+# Alpine's security fixes (busybox, zlib, ...) without waiting for a new base image. CI passes the
+# date, so this layer is rebuilt at least daily and never cached with old packages.
+ARG OS_UPDATES=unset
+USER 0
+RUN echo "OS updates: ${OS_UPDATES}" && apk upgrade --no-cache
 ENV PMP_OIDC_AUTHORITY=http://localhost:8180/realms/pmp \
     PMP_OIDC_CLIENT_ID=pmp-web \
     PMP_API_BASE=""

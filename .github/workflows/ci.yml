@@ -85,6 +85,11 @@ jobs:
           platforms: arm64
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      # Changes daily, so the image's layer of OS updates is never more than a day old
+      - id: os
+        name: OS updates stamp
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
@@ -101,6 +106,7 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: pmp-web:scan
+          build-args: OS_UPDATES=${{ steps.os.outputs.date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -134,6 +140,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           sbom: true
           provenance: mode=max
+          build-args: OS_UPDATES=${{ steps.os.outputs.date }}
           cache-from: type=gha
 
       # 3. Sign the exact digest: anyone can check it came from this workflow in this repository
