@@ -14,5 +14,7 @@ printf '{"apiBase":"%s","oidcAuthority":"%s","oidcClientId":"%s"}\n' \
 # scheme://host[:port] of the identity provider: the only other origin the page may talk to
 PMP_OIDC_ORIGIN="$(printf '%s' "$PMP_OIDC_AUTHORITY" | sed -E 's#^(https?://[^/]+).*#\1#')"
 export PMP_OIDC_ORIGIN
+# Where signed photo and document links point, when not this page's own address (empty: same address)
+export PMP_FILES_ORIGIN="${PMP_FILES_ORIGIN:-}"
 # Only these variables are filled in; nginx's own ($uri, $host) are left alone
 export NGINX_ENVSUBST_FILTER="^PMP_"

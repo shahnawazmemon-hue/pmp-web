@@ -282,7 +282,8 @@ export type Trade =
   | "PEST_CONTROL" | "LOCKSMITH" | "CLEANING" | "LANDSCAPING" | "GENERAL";
 export type Urgency = "EMERGENCY" | "URGENT" | "ROUTINE";
 export type RequestStatus = "OPEN" | "ASSIGNED" | "COMPLETED" | "CANCELLED";
-export type WorkOrderStatus = "OFFERED" | "ACCEPTED" | "DECLINED" | "IN_PROGRESS" | "COMPLETED";
+/** LAPSED: an automatic emergency offer nobody answered in time. */
+export type WorkOrderStatus = "OFFERED" | "ACCEPTED" | "DECLINED" | "LAPSED" | "IN_PROGRESS" | "COMPLETED";
 
 export interface ServiceRequest {
   id: Uuid;
@@ -312,6 +313,48 @@ export interface WorkOrder {
   acceptedAt: IsoInstant | null;
   checkedInAt: IsoInstant | null;
   completedAt: IsoInstant | null;
+  /** Offered by the platform (an emergency), not by a manager. */
+  autoOffered: boolean;
+  /** For an automatic offer: when it lapses if not accepted. */
+  answerBy: IsoInstant | null;
+}
+
+export interface Rating {
+  workOrderId: Uuid;
+  vendorId: Uuid;
+  stars: number;
+  comment: string | null;
+  ratedBy: string;
+  ratedAt: IsoInstant;
+}
+
+export type DocumentOwner = "PROPERTY" | "LEASE" | "SERVICE_REQUEST" | "WORK_ORDER";
+export type DocumentKind = "PHOTO" | "VIDEO" | "LEASE_AGREEMENT" | "INVOICE" | "INSPECTION_REPORT" | "RECEIPT" | "OTHER";
+
+export interface DocumentView {
+  id: Uuid;
+  ownerType: DocumentOwner;
+  ownerId: Uuid;
+  kind: DocumentKind;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  status: "PENDING_UPLOAD" | "AVAILABLE" | "REJECTED";
+  uploadedBy: string;
+  createdAt: IsoInstant;
+  availableAt: IsoInstant | null;
+}
+
+export interface UploadTicket {
+  documentId: Uuid;
+  uploadUrl: string;
+  headers: Record<string, string>;
+  expiresAt: IsoInstant;
+}
+
+export interface DownloadLink {
+  url: string;
+  expiresAt: IsoInstant;
 }
 
 export interface Vendor {

@@ -49,6 +49,7 @@ const TONES: Record<string, string> = {
   OFFERED: "warn",
   COMPLETED: "good",
   DECLINED: "neutral",
+  LAPSED: "neutral",
   CANCELLED: "neutral",
   PAYING: "info",
   PROCESSING: "info",

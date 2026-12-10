@@ -80,6 +80,14 @@ tfoot td { font-weight: 600; border-bottom: none; }
 .actions-cell { white-space: nowrap; }
 .actions-cell .button + .button { margin-left: 0.35rem; }
 
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem; }
+.photo { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--line); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stars { color: var(--warn); letter-spacing: 0.05em; }
+.rate { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.rate input { min-width: 10rem; }
+.star { background: none; border: 0; padding: 0 0.05rem; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+.star.on { color: var(--warn); }
 .badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; border: 1px solid currentColor; }
 .badge.good { color: var(--good); }
 .badge.warn { color: var(--warn); }
