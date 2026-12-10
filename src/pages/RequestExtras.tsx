@@ -10,7 +10,9 @@ const IMAGE_TYPES = "image/jpeg,image/png,image/heic,image/heif,image/webp";
 export function RequestPhotos({ requestId, canAdd }: { requestId: string; canAdd: boolean }) {
   const documents = useDocuments("SERVICE_REQUEST", requestId);
   const upload = useUpload("SERVICE_REQUEST", requestId, "PHOTO");
-  const photos = (documents.data ?? []).filter((d) => d.kind === "PHOTO" && d.status === "AVAILABLE");
+  const photos = (documents.data ?? []).filter(
+    (d) => d.kind === "PHOTO" && (d.status === "AVAILABLE" || d.status === "PROCESSING"),
+  );
 
   return (
     <section className="panel">
@@ -47,11 +49,26 @@ export function RequestPhotos({ requestId, canAdd }: { requestId: string; canAdd
 }
 
 function Photo({ photo }: { photo: DocumentView }) {
-  const link = useDownloadLink(photo.id);
-  if (!link.data) return <div className="photo placeholder" aria-label={photo.fileName} />;
+  const ready = photo.status === "AVAILABLE";
+  const thumb = useDownloadLink(photo.id, "thumb", ready);
+  const full = useDownloadLink(photo.id, "display", ready);
+  if (!ready) {
+    return (
+      <div className="photo placeholder" title={photo.fileName}>
+        <span className="muted small">Checking…</span>
+      </div>
+    );
+  }
+  if (!thumb.data) return <div className="photo placeholder" aria-label={photo.fileName} />;
   return (
-    <a className="photo" href={link.data.url} target="_blank" rel="noreferrer" title={`${photo.fileName} · ${dateTime(photo.createdAt)}`}>
-      <img src={link.data.url} alt={photo.fileName} loading="lazy" />
+    <a
+      className="photo"
+      href={full.data?.url ?? thumb.data.url}
+      target="_blank"
+      rel="noreferrer"
+      title={`${photo.fileName} · ${dateTime(photo.createdAt)}`}
+    >
+      <img src={thumb.data.url} alt={photo.fileName} loading="lazy" />
     </a>
   );
 }

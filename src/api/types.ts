@@ -339,10 +339,16 @@ export interface DocumentView {
   fileName: string;
   contentType: string;
   sizeBytes: number;
-  status: "PENDING_UPLOAD" | "AVAILABLE" | "REJECTED";
+  /** PROCESSING: being scanned for malware and, for photos, copied to screen sizes (a few seconds). */
+  status: "PENDING_UPLOAD" | "PROCESSING" | "AVAILABLE" | "REJECTED" | "EXPIRED";
   uploadedBy: string;
   createdAt: IsoInstant;
   availableAt: IsoInstant | null;
+  /** A photo's size, upright; null for other files. */
+  width: number | null;
+  height: number | null;
+  /** Copies made of a photo: "thumb" (480 px) and "display" (1600 px), without metadata. */
+  renditions: string[];
 }
 
 export interface UploadTicket {
@@ -351,6 +357,8 @@ export interface UploadTicket {
   headers: Record<string, string>;
   expiresAt: IsoInstant;
 }
+
+export type Rendition = "thumb" | "display" | "original";
 
 export interface DownloadLink {
   url: string;
