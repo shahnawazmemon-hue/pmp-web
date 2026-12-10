@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiClient, ApiError } from "./client";
+import { ApiClient, ApiError, RECENT_SIGN_IN } from "./client";
 
 function respond(status: number, body?: unknown, headers: Record<string, string> = {}) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -27,6 +27,31 @@ describe("ApiClient", () => {
     const api = new ApiClient("", { token: () => "t", orgId: () => "org-1" }, fetchMock);
     await api.get("/v1/me/organizations", undefined, { org: false });
     expect((fetchMock.mock.calls[0]![1].headers as Headers).has("X-Org-Id")).toBe(false);
+  });
+
+  it("asks to sign in again, instead of ending the session, when an action needs a recent sign-in", async () => {
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(
+      respond(
+        401,
+        { detail: "For your security, sign in again to pay a bill.", code: "auth.recent-sign-in" },
+        { "WWW-Authenticate": 'Bearer error="insufficient_user_authentication", max_age=300' },
+      ),
+    );
+    const api = new ApiClient("", { token: () => "t", orgId: () => "org-1", onUnauthorized }, fetchMock);
+    const error = await api.post("/v1/bills/b1/pay").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe(RECENT_SIGN_IN);
+    expect((error as ApiError).message).toBe("For your security, sign in again to pay a bill.");
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it("ends the session on any other 401", async () => {
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(respond(401, undefined, { "WWW-Authenticate": 'Bearer error="invalid_token"' }));
+    const api = new ApiClient("", { token: () => "t", orgId: () => "org-1", onUnauthorized }, fetchMock);
+    await expect(api.get("/v1/bills")).rejects.toBeInstanceOf(ApiError);
+    expect(onUnauthorized).toHaveBeenCalledOnce();
   });
 
   it("repeats list parameters", () => {
