@@ -30,6 +30,8 @@ ingress:
   enabled: true
   className: traefik        # k3s ships Traefik
   host: ""                  # empty: answer on every host name (the node IPs on the LAN)
+  # Send http:// visitors to https:// (Traefik Middleware). Needs a certificate on the ingress first.
+  redirectToHttps: false
   annotations: {}
 
 podDisruptionBudget:
