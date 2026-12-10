@@ -18,6 +18,9 @@ server {
         include /etc/nginx/conf.d/security-headers.inc;
     }
 
+    # Photo and document links, passed to the object store when PMP_FILES_UPSTREAM is set (see 15-pmp-config.envsh)
+    include /tmp/pmp/files.conf;
+
     # Built files carry a content hash in their names: cache them for good
     location /assets/ {
         try_files $uri =404;
