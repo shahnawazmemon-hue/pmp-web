@@ -14,6 +14,10 @@ import { PortfolioPage } from "./pages/PortfolioPage";
 import { PropertyPage } from "./pages/PropertyPage";
 import { LeasePage } from "./pages/LeasePage";
 import { BillsPage } from "./pages/BillsPage";
+import { LeasesPage } from "./pages/LeasesPage";
+import { MaintenancePage } from "./pages/MaintenancePage";
+import { RequestPage } from "./pages/RequestPage";
+import { VendorsPage } from "./pages/VendorsPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
@@ -91,7 +95,11 @@ function Routes() {
             { index: true, element: isStaff ? <DashboardPage /> : <Navigate to="/reports" replace /> },
             { path: "portfolio", element: <PortfolioPage /> },
             { path: "properties/:propertyId", element: <PropertyPage /> },
+            { path: "leases", element: <LeasesPage /> },
             { path: "leases/:leaseId", element: <LeasePage /> },
+            { path: "maintenance", element: <MaintenancePage /> },
+            { path: "maintenance/:requestId", element: <RequestPage /> },
+            { path: "vendors", element: <VendorsPage /> },
             { path: "bills", element: <BillsPage /> },
             { path: "reports", element: <ReportsPage /> },
             { path: "*", element: <NotFoundPage /> },

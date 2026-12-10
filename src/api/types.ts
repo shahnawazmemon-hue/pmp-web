@@ -274,3 +274,64 @@ export interface OwnerStatement {
   collected: number;
   distributions: number;
 }
+
+// ---- maintenance ----
+
+export type Trade =
+  | "PLUMBING" | "ELECTRICAL" | "HVAC" | "APPLIANCE" | "CARPENTRY" | "PAINTING" | "ROOFING"
+  | "PEST_CONTROL" | "LOCKSMITH" | "CLEANING" | "LANDSCAPING" | "GENERAL";
+export type Urgency = "EMERGENCY" | "URGENT" | "ROUTINE";
+export type RequestStatus = "OPEN" | "ASSIGNED" | "COMPLETED" | "CANCELLED";
+export type WorkOrderStatus = "OFFERED" | "ACCEPTED" | "DECLINED" | "IN_PROGRESS" | "COMPLETED";
+
+export interface ServiceRequest {
+  id: Uuid;
+  propertyId: Uuid;
+  unitId: Uuid | null;
+  leaseId: Uuid | null;
+  category: Trade;
+  urgency: Urgency;
+  title: string;
+  description: string | null;
+  status: RequestStatus;
+  reportedBy: string;
+  createdAt: IsoInstant;
+  dispatchDueAt: IsoInstant;
+  escalated: boolean;
+}
+
+export interface WorkOrder {
+  id: Uuid;
+  requestId: Uuid;
+  vendorId: Uuid;
+  status: WorkOrderStatus;
+  quote: Money | null;
+  invoice: Money | null;
+  notes: string | null;
+  offeredAt: IsoInstant;
+  acceptedAt: IsoInstant | null;
+  checkedInAt: IsoInstant | null;
+  completedAt: IsoInstant | null;
+}
+
+export interface Vendor {
+  id: Uuid;
+  name: string;
+  trades: Trade[];
+  email: string | null;
+  phone: string | null;
+  userSubject: string | null;
+  baseLatitude: number;
+  baseLongitude: number;
+  serviceRadiusKm: number;
+  licenseExpiresOn: IsoDate;
+  insuranceExpiresOn: IsoDate;
+  rating: number | null;
+  ratingCount: number;
+  active: boolean;
+}
+
+export interface VendorMatch {
+  vendor: Vendor;
+  distanceKm: number;
+}

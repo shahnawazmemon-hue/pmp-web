@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router";
+import { useAssign, usePropertyNames, useServiceRequest, useVendorMatches, useVendors, useWorkOrders } from "../api/queries";
+import { useOrg } from "../org/OrgProvider";
+import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
+import { dateTime, label, money } from "../lib/format";
+
+export function RequestPage() {
+  const { requestId = "" } = useParams();
+  const { canManage } = useOrg();
+  const request = useServiceRequest(requestId);
+  const orders = useWorkOrders(requestId);
+  const vendors = useVendors();
+  const places = usePropertyNames();
+
+  if (request.isPending) return <Loading what="the request" />;
+  if (request.isError) return <ErrorBox error={request.error} />;
+  const r = request.data;
+  const vendorName = new Map((vendors.data ?? []).map((v) => [v.id, v.name]));
+
+  return (
+    <>
+      <PageHeader
+        title={r.title}
+        subtitle={
+          <>
+            <StatusBadge status={r.status} /> {label(r.urgency)} · {label(r.category)} ·{" "}
+            <Link to={`/properties/${r.propertyId}`}>{places.get(r.propertyId) ?? "Property"}</Link>
+            {r.leaseId && (
+              <>
+                {" "}
+                · <Link to={`/leases/${r.leaseId}`}>Lease</Link>
+              </>
+            )}
+          </>
+        }
+      />
+      <section className="panel">
+        <h2>Reported</h2>
+        <p>{r.description || <span className="muted">No description.</span>}</p>
+        <p className="muted small">
+          {dateTime(r.createdAt)} by <span className="mono">{r.reportedBy}</span>
+          {r.status === "OPEN" && <> · dispatch by {dateTime(r.dispatchDueAt)}</>}
+          {r.escalated && <> · escalated</>}
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2>Work orders</h2>
+        {orders.isError && <ErrorBox error={orders.error} />}
+        {orders.data && orders.data.length === 0 && <Empty>No vendor yet.</Empty>}
+        {orders.data && orders.data.length > 0 && (
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Offered</th>
+                <th className="num">Quote</th>
+                <th className="num">Invoice</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.data.map((w) => (
+                <tr key={w.id}>
+                  <td>{vendorName.get(w.vendorId) ?? "—"}</td>
+                  <td>{dateTime(w.offeredAt)}</td>
+                  <td className="num">{w.quote ? money(w.quote.amount, w.quote.currency) : "—"}</td>
+                  <td className="num">{w.invoice ? money(w.invoice.amount, w.invoice.currency) : "—"}</td>
+                  <td>
+                    <StatusBadge status={w.status} />
+                    {w.notes && <div className="muted small">{w.notes}</div>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      {canManage && r.status === "OPEN" && <AssignVendor requestId={r.id} />}
+    </>
+  );
+}
+
+function AssignVendor({ requestId }: { requestId: string }) {
+  const matches = useVendorMatches(requestId, true);
+  const assign = useAssign(requestId);
+  const [quote, setQuote] = useState("");
+
+  return (
+    <section className="panel">
+      <h2>Assign a vendor</h2>
+      <p className="muted small">
+        Vendors with the right trade, valid licence and insurance, whose service area covers the property: nearest first.
+      </p>
+      <div className="row">
+        <label className="field">
+          <span>Quote (optional, USD)</span>
+          <input inputMode="decimal" placeholder="350.00" value={quote} onChange={(e) => setQuote(e.target.value)} />
+        </label>
+      </div>
+      {matches.isPending && <Loading what="vendors" />}
+      {matches.isError && <ErrorBox error={matches.error} />}
+      {assign.isError && <ErrorBox error={assign.error} />}
+      {matches.data && matches.data.length === 0 && <Empty>No vendor can take this job. Add one with this trade.</Empty>}
+      {matches.data && matches.data.length > 0 && (
+        <table>
+          <tbody>
+            {matches.data.map((m) => (
+              <tr key={m.vendor.id}>
+                <td>{m.vendor.name}</td>
+                <td className="muted">{m.distanceKm.toFixed(1)} km</td>
+                <td className="muted">
+                  {m.vendor.rating !== null ? `${m.vendor.rating} ★ (${m.vendor.ratingCount})` : "No ratings yet"}
+                </td>
+                <td>
+                  <button
+                    className="button small primary"
+                    disabled={assign.isPending || (quote !== "" && !/^\d+(\.\d{1,2})?$/.test(quote))}
+                    onClick={() => assign.mutate({ vendorId: m.vendor.id, quote: quote.trim() })}
+                  >
+                    Assign
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}

@@ -20,6 +20,9 @@ export function Layout() {
                 Dashboard
               </NavLink>
               <NavLink to="/portfolio">Portfolio</NavLink>
+              <NavLink to="/leases">Leases</NavLink>
+              <NavLink to="/maintenance">Maintenance</NavLink>
+              <NavLink to="/vendors">Vendors</NavLink>
               <NavLink to="/bills">Vendor bills</NavLink>
             </>
           )}

@@ -15,6 +15,12 @@ import type {
   Payment,
   Property,
   RentRoll,
+  LeaseStatus,
+  RequestStatus,
+  ServiceRequest,
+  Vendor,
+  VendorMatch,
+  WorkOrder,
   Unit,
   UnitOccupancy,
 } from "./types";
@@ -165,4 +171,81 @@ export function useBillAction() {
     },
     onSettled: () => client.invalidateQueries({ queryKey: billsKey }),
   });
+}
+
+// ---- lists ----
+
+export function useLeases(status?: LeaseStatus, propertyId?: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("leases", status ?? "all", propertyId ?? "all"),
+    queryFn: () => api.get<Lease[]>("/v1/leases", { status, propertyId }),
+  });
+}
+
+// ---- maintenance ----
+
+export function useServiceRequests(status?: RequestStatus, propertyId?: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("service-requests", status ?? "all", propertyId ?? "all"),
+    queryFn: () => api.get<ServiceRequest[]>("/v1/service-requests", { status, propertyId }),
+  });
+}
+
+export function useServiceRequest(id: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("service-request", id),
+    queryFn: () => api.get<ServiceRequest>(`/v1/service-requests/${id}`),
+  });
+}
+
+export function useWorkOrders(requestId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("service-request", requestId, "work-orders"),
+    queryFn: () => api.get<WorkOrder[]>(`/v1/service-requests/${requestId}/work-orders`),
+  });
+}
+
+export function useVendorMatches(requestId: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("service-request", requestId, "vendor-matches"),
+    queryFn: () => api.get<VendorMatch[]>(`/v1/service-requests/${requestId}/vendor-matches`, { limit: 10 }),
+    enabled,
+  });
+}
+
+export function useAssign(requestId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const requestKey = useKey("service-request", requestId);
+  const listKey = useKey("service-requests");
+  return useMutation({
+    mutationFn: ({ vendorId, quote }: { vendorId: string; quote?: string }) =>
+      api.post<WorkOrder>(`/v1/service-requests/${requestId}/assign`, {
+        vendorId,
+        quoteAmount: quote || undefined,
+        currency: quote ? "USD" : undefined,
+      }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: requestKey });
+      void client.invalidateQueries({ queryKey: listKey });
+    },
+  });
+}
+
+export function useVendors() {
+  const api = useApi();
+  return useQuery({ queryKey: useKey("vendors"), queryFn: () => api.get<Vendor[]>("/v1/vendors"), staleTime: 5 * 60_000 });
+}
+
+/** Property addresses by id, from the rent roll (cached): lists show where, not just an id. */
+export function usePropertyNames(): Map<string, string> {
+  const roll = useRentRoll();
+  const names = new Map<string, string>();
+  for (const row of roll.data?.rows ?? []) names.set(row.propertyId, row.address);
+  return names;
 }
