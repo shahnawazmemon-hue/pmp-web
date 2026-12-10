@@ -16,5 +16,28 @@ PMP_OIDC_ORIGIN="$(printf '%s' "$PMP_OIDC_AUTHORITY" | sed -E 's#^(https?://[^/]
 export PMP_OIDC_ORIGIN
 # Where signed photo and document links point, when not this page's own address (empty: same address)
 export PMP_FILES_ORIGIN="${PMP_FILES_ORIGIN:-}"
+# Signed photo and document links point at this site's /<bucket>/...: pass them to the object store
+# exactly as they came (path, query and Host are all in the signature). Off when PMP_FILES_UPSTREAM is empty.
+if [ -n "${PMP_FILES_UPSTREAM:-}" ]; then
+  case "$PMP_FILES_UPSTREAM" in
+    http://*|https://*) ;;
+    *) echo "PMP_FILES_UPSTREAM must be http(s)://host[:port], not: $PMP_FILES_UPSTREAM" >&2; exit 1 ;;
+  esac
+  cat > /tmp/pmp/files.conf <<CONF
+location /${PMP_FILES_BUCKET:-pmp-documents}/ {
+    proxy_pass ${PMP_FILES_UPSTREAM%/};
+    proxy_set_header Host \$http_host;
+    proxy_http_version 1.1;
+    proxy_request_buffering off;
+    proxy_buffering off;
+    client_max_body_size 520m;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+}
+CONF
+else
+  : > /tmp/pmp/files.conf
+fi
+
 # Only these variables are filled in; nginx's own ($uri, $host) are left alone
 export NGINX_ENVSUBST_FILTER="^PMP_"

@@ -55,6 +55,7 @@ buttons that would be refused.
 | Keycloak client | `VITE_OIDC_CLIENT_ID` (`pmp-web`) | `PMP_OIDC_CLIENT_ID` |
 | API prefix | (same origin, proxied to `PMP_API`) | `PMP_API_BASE` (empty: same origin) |
 | Photo and document links | (same origin) | `PMP_FILES_ORIGIN` (empty: same origin), allowed in the security policy |
+| Object store behind `/pmp-documents/` | (not proxied) | `PMP_FILES_UPSTREAM` (e.g. `http://192.168.68.63:8333`; empty: off), `PMP_FILES_BUCKET` |
 
 The container writes these to `/config.json` at start-up, so one image serves every environment.
 

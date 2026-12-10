@@ -6,7 +6,9 @@ image:
 config:
   # HTTPS with the LAN's private CA (pmp-backend: deploy/lan/tls.sh); browsers sign in only on secure pages
   PMP_OIDC_AUTHORITY: https://192.168.68.71:8443/realms/pmp
-  # Photo links are signed for this address (pmp-app objectStoreRoute), whichever node serves the page
+  # Photo and document links are signed for https://192.168.68.63/pmp-documents/...: this nginx passes
+  # them to SeaweedFS on the data host; allowed in the security policy whichever node serves the page
+  PMP_FILES_UPSTREAM: http://192.168.68.63:8333
   PMP_FILES_ORIGIN: https://192.168.68.63
 ingress:
   redirectToHttps: true
