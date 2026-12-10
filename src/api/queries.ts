@@ -20,6 +20,7 @@ import type {
   Payment,
   Property,
   Rating,
+  Rendition,
   RentRoll,
   LeaseStatus,
   RequestStatus,
@@ -298,15 +299,19 @@ export function useDocuments(ownerType: DocumentOwner, ownerId: string) {
   return useQuery({
     queryKey: useKey("documents", ownerType, ownerId),
     queryFn: () => api.get<DocumentView[]>("/v1/documents", { ownerType, ownerId }),
+    // Uploads are scanned before they can be seen: look again shortly while any is still processing
+    refetchInterval: (query) => ((query.state.data ?? []).some((d) => d.status === "PROCESSING") ? 2_000 : false),
   });
 }
 
 /** A short-lived signed link: refreshed before it expires (links last 5 minutes). */
-export function useDownloadLink(documentId: string) {
+/** {@code rendition}: a photo's thumb or display copy (falls back to the original when there is none). */
+export function useDownloadLink(documentId: string, rendition?: Rendition, enabled = true) {
   const api = useApi();
   return useQuery({
-    queryKey: useKey("document", documentId, "link"),
-    queryFn: () => api.get<DownloadLink>(`/v1/documents/${documentId}/download`),
+    queryKey: useKey("document", documentId, "link", rendition ?? "default"),
+    queryFn: () => api.get<DownloadLink>(`/v1/documents/${documentId}/download`, { rendition }),
+    enabled,
     staleTime: 2 * 60_000,
     refetchInterval: 4 * 60_000,
   });
