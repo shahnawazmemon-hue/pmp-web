@@ -1,0 +1,7 @@
+# The LAN cluster (k3s on 192.168.68.63 and .71), next to the API from pmp-backend.
+# image.digest is written by CI (ci.yml, job "promote") after each signed release on main.
+
+image:
+  digest: ""
+config:
+  PMP_OIDC_AUTHORITY: http://192.168.68.71:8180/realms/pmp

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: pmp-web
+description: Property management platform web console (static files behind nginx)
+type: application
+version: 0.1.0
+# The image is chosen by digest in the values files, which CI updates on every release
+appVersion: "main"

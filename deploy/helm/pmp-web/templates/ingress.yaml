@@ -1,0 +1,29 @@
+{{- if .Values.ingress.enabled }}
+# Every path the API does not claim. Traefik prefers the longer path, so /v1/... reaches the API
+# and everything else the console, on the same host: no CORS, one address to remember.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "web.fullname" . }}
+  labels:
+    {{- include "web.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - {{- if .Values.ingress.host }}
+      host: {{ .Values.ingress.host }}
+      {{- end }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "web.fullname" . }}
+                port:
+                  name: http
+{{- end }}
