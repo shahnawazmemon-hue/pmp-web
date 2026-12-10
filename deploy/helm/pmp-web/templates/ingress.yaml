@@ -7,9 +7,15 @@ metadata:
   name: {{ include "web.fullname" . }}
   labels:
     {{- include "web.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
+  {{- if or .Values.ingress.annotations .Values.ingress.redirectToHttps }}
   annotations:
+    {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if .Values.ingress.redirectToHttps }}
+    # Traefik's name for a Middleware: <namespace>-<name>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-{{ include "web.fullname" . }}-https@kubernetescrd
+    {{- end }}
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
@@ -26,4 +32,19 @@ spec:
                 name: {{ include "web.fullname" . }}
                 port:
                   name: http
+{{- end }}
+{{- if and .Values.ingress.enabled .Values.ingress.redirectToHttps }}
+---
+# The console signs in only on a secure page: send plain-HTTP visitors to HTTPS. Only the console's
+# paths; the API's Ingress keeps answering HTTP for scripts and the smoke test.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ include "web.fullname" . }}-https
+  labels:
+    {{- include "web.labels" . | nindent 4 }}
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
 {{- end }}

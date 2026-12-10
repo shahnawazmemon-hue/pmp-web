@@ -71,7 +71,8 @@ On every push to `main`, CI type-checks, tests and builds; publishes the image t
 it with cosign; then commits its digest to `deploy/helm/pmp-web/values-lan.yaml`. Argo CD (set up by
 pmp-backend, `deploy/argocd/apps/pmp-web.yaml`) sees the change and rolls it out on the LAN cluster.
 
-The console and the API share one address, http://192.168.68.63: the API's Ingress claims `/v1`,
+The console and the API share one address, https://192.168.68.63 (plain HTTP is redirected; the
+certificate comes from the LAN's private CA, set up by pmp-backend's `deploy/lan/tls.sh`): the API's Ingress claims `/v1`,
 `/dev` and `/actuator`, this chart's claims everything else. Pods run as an unprivileged user with a
 read-only file system; settings come from the chart's `config` values.
 
