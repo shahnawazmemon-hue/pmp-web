@@ -34,7 +34,7 @@ import type {
 } from "./types";
 
 // Every key starts with the organization, so switching organizations never shows another's data.
-function useKey(...parts: unknown[]): unknown[] {
+export function useKey(...parts: unknown[]): unknown[] {
   return [useOrg().org.orgId, ...parts];
 }
 
@@ -94,6 +94,7 @@ export function useOccupancy(propertyId: string) {
   return useQuery({
     queryKey: useKey("property", propertyId, "occupancy"),
     queryFn: () => api.get<UnitOccupancy[]>(`/v1/properties/${propertyId}/occupancy`),
+    enabled: propertyId !== "",
   });
 }
 

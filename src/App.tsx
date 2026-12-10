@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider, useParams } from "react-router";
 import { AuthProvider, useAuth } from "react-oidc-context";
 import { WebStorageStateStore } from "oidc-client-ts";
 import { ApiClient, ApiError } from "./api/client";
@@ -20,6 +20,10 @@ import { RequestPage } from "./pages/RequestPage";
 import { VendorsPage } from "./pages/VendorsPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { NewPropertyPage } from "./pages/NewPropertyPage";
+import { NewLeasePage } from "./pages/NewLeasePage";
+import { TeamPage } from "./pages/TeamPage";
+import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -74,6 +78,15 @@ function SignedIn({ apiBase }: { apiBase: string }) {
     orgId.current = id;
   }, []);
 
+  // An invitation's link: the person may belong to no organization yet, so this comes first
+  if (window.location.pathname === "/invitations/accept") {
+    return (
+      <ApiProvider client={client}>
+        <AcceptInvitationPage />
+      </ApiProvider>
+    );
+  }
+
   return (
     <ApiProvider client={client}>
       <OrgProvider onChange={setOrg}>
@@ -94,11 +107,17 @@ function Routes() {
           children: [
             { index: true, element: isStaff ? <DashboardPage /> : <Navigate to="/reports" replace /> },
             { path: "portfolio", element: <PortfolioPage /> },
+            { path: "properties/new", element: <NewPropertyPage /> },
             { path: "properties/:propertyId", element: <PropertyPage /> },
             { path: "leases", element: <LeasesPage /> },
+            { path: "leases/new", element: <NewLeasePage /> },
             { path: "leases/:leaseId", element: <LeasePage /> },
+            // Links in notification emails
+            { path: "leases/:leaseId/:part", element: <LeaseLink /> },
+            { path: "service-requests/:requestId", element: <RequestLink /> },
             { path: "maintenance", element: <MaintenancePage /> },
             { path: "maintenance/:requestId", element: <RequestPage /> },
+            { path: "team", element: <TeamPage /> },
             { path: "vendors", element: <VendorsPage /> },
             { path: "bills", element: <BillsPage /> },
             { path: "reports", element: <ReportsPage /> },
@@ -110,3 +129,14 @@ function Routes() {
   );
   return <RouterProvider router={router} />;
 }
+
+function LeaseLink() {
+  const { leaseId } = useParams();
+  return <Navigate to={`/leases/${leaseId}`} replace />;
+}
+
+function RequestLink() {
+  const { requestId } = useParams();
+  return <Navigate to={`/maintenance/${requestId}`} replace />;
+}
+

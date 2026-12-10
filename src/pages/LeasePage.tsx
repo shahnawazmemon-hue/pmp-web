@@ -1,4 +1,6 @@
 import { Link, useParams } from "react-router";
+import { useSignLease } from "../api/edits";
+import { useOrg } from "../org/OrgProvider";
 import { useCharges, useLease, useLeaseBalance, usePayments } from "../api/queries";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, dateTime, label, money } from "../lib/format";
@@ -9,6 +11,8 @@ export function LeasePage() {
   const balance = useLeaseBalance(leaseId);
   const charges = useCharges(leaseId);
   const payments = usePayments(leaseId);
+  const sign = useSignLease(leaseId);
+  const { canManage } = useOrg();
 
   if (lease.isPending) return <Loading what="the lease" />;
   if (lease.isError) return <ErrorBox error={lease.error} />;
@@ -26,6 +30,26 @@ export function LeasePage() {
           </>
         }
       />
+      {l.status === "DRAFT" && (
+        <div className="notice warn" role="status">
+          <span>
+            A draft: nothing is charged yet. Signing makes it active, charges the deposit now and rent from{" "}
+            {date(l.startDate)}, and lets the tenants see it.
+          </span>
+          {canManage && (
+            <button
+              className="button primary"
+              disabled={sign.isPending}
+              onClick={() => {
+                if (window.confirm("Sign this lease? It cannot go back to a draft.")) sign.mutate();
+              }}
+            >
+              {sign.isPending ? "Signing…" : "Sign lease"}
+            </button>
+          )}
+        </div>
+      )}
+      {sign.isError && <ErrorBox error={sign.error} />}
       <section className="stats">
         <Stat label="Rent" value={money(l.monthlyRent.amount, l.monthlyRent.currency)} hint={`Due on day ${l.dueDay}`} />
         <Stat label="Deposit" value={money(l.securityDeposit.amount, l.securityDeposit.currency)} />

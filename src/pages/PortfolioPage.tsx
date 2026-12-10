@@ -4,6 +4,7 @@ import { useRentRoll } from "../api/queries";
 import type { RentRollRow, UnitStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { date, money } from "../lib/format";
+import { useOrg } from "../org/OrgProvider";
 
 const FILTERS: Array<{ value: UnitStatus | "ALL"; text: string }> = [
   { value: "ALL", text: "All units" },
@@ -18,6 +19,7 @@ export function PortfolioPage() {
   const roll = useRentRoll();
   const [status, setStatus] = useState<UnitStatus | "ALL">("ALL");
   const [search, setSearch] = useState("");
+  const { canManage } = useOrg();
 
   const groups = useMemo(() => {
     const words = search.trim().toLowerCase();
@@ -38,6 +40,13 @@ export function PortfolioPage() {
         subtitle={
           roll.data &&
           `${roll.data.units} units · ${roll.data.occupied} occupied · ${roll.data.onNotice} on notice · ${roll.data.vacant} vacant · ${roll.data.offline} offline`
+        }
+        actions={
+          canManage && (
+            <Link className="button primary" to="/properties/new">
+              Add property
+            </Link>
+          )
         }
       />
       <div className="toolbar">

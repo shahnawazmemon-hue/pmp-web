@@ -129,3 +129,15 @@ input[type="search"] { min-width: 260px; }
   .brand { padding-bottom: 0.5rem; }
   .content { padding: 1rem; }
 }
+
+/* forms */
+.form h2 { margin-top: 0.5rem; }
+.form .row { align-items: flex-end; }
+.hint { font-size: 0.78rem; color: var(--muted); max-width: 22rem; }
+textarea { font: inherit; padding: 0.4rem 0.55rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+.check { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; }
+.checks { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.8rem; }
+.checks legend { font-size: 0.85rem; color: var(--muted); padding: 0 0.3rem; }
+.inset { padding: 0.75rem; border: 1px dashed var(--line); border-radius: 6px; margin: 0.5rem 0; }
+.badge.neutral { color: var(--muted); margin-left: 0.4rem; }
+tr.muted td { color: var(--muted); }
