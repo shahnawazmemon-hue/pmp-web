@@ -35,7 +35,11 @@ npm run build        # dist/
 | Dashboard | staff | occupancy, money owed, bills to approve, this month's net |
 | Portfolio | staff | the rent roll as of today, grouped by property, filtered by status or text |
 | Property | staff, owners | details, units with occupancy, owners (managers edit shares) |
+| Leases | staff | every lease by status: active, drafts, ended |
 | Lease | staff | people, rent, deposit, what is owed, charges, payments |
+| Maintenance | staff | requests by status, urgency and dispatch deadline (late ones in red) |
+| Request | staff (managers assign) | what was reported, every work order, and matching vendors to assign with a quote |
+| Vendors | staff | trades, licence and insurance dates (lapsed in red), rating, whether they use the app |
 | Vendor bills | staff (managers act) | approve, reject with a reason, pay through the app, record a payment made another way, cancel a payout |
 | Reports | staff; members see their owner statement | rent roll, delinquency, income and expenses, owner statement, each as CSV or PDF |
 
@@ -82,6 +86,5 @@ kubectl -n pmp get deploy,pods -l app.kubernetes.io/name=pmp-web
 
 ## Not done yet
 
-- Screens for properties, leases, maintenance requests, vendors, members and invitations that change things
-  (most are read-only here); the API has no list of service requests or leases yet.
+- Screens that create or change properties, units, leases, vendors, members and invitations.
 - A generated API client from the backend's OpenAPI description.
