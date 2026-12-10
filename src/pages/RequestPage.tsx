@@ -4,10 +4,11 @@ import { useAssign, usePropertyNames, useServiceRequest, useVendorMatches, useVe
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { dateTime, label, money } from "../lib/format";
+import { JobRating, RequestPhotos } from "./RequestExtras";
 
 export function RequestPage() {
   const { requestId = "" } = useParams();
-  const { canManage } = useOrg();
+  const { canManage, isStaff } = useOrg();
   const request = useServiceRequest(requestId);
   const orders = useWorkOrders(requestId);
   const vendors = useVendors();
@@ -45,6 +46,8 @@ export function RequestPage() {
         </p>
       </section>
 
+      <RequestPhotos requestId={r.id} canAdd={isStaff} />
+
       <section className="panel">
         <h2>Work orders</h2>
         {orders.isError && <ErrorBox error={orders.error} />}
@@ -58,18 +61,29 @@ export function RequestPage() {
                 <th className="num">Quote</th>
                 <th className="num">Invoice</th>
                 <th>Status</th>
+                <th>Rating</th>
               </tr>
             </thead>
             <tbody>
               {orders.data.map((w) => (
                 <tr key={w.id}>
                   <td>{vendorName.get(w.vendorId) ?? "—"}</td>
-                  <td>{dateTime(w.offeredAt)}</td>
+                  <td>
+                    {dateTime(w.offeredAt)}
+                    {w.autoOffered && (
+                      <div className="muted small">
+                        Automatic{w.status === "OFFERED" && w.answerBy && <> · answer by {dateTime(w.answerBy)}</>}
+                      </div>
+                    )}
+                  </td>
                   <td className="num">{w.quote ? money(w.quote.amount, w.quote.currency) : "—"}</td>
                   <td className="num">{w.invoice ? money(w.invoice.amount, w.invoice.currency) : "—"}</td>
                   <td>
                     <StatusBadge status={w.status} />
                     {w.notes && <div className="muted small">{w.notes}</div>}
+                  </td>
+                  <td>
+                    <JobRating order={w} canRate={canManage} />
                   </td>
                 </tr>
               ))}

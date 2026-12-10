@@ -6,5 +6,7 @@ image:
 config:
   # HTTPS with the LAN's private CA (pmp-backend: deploy/lan/tls.sh); browsers sign in only on secure pages
   PMP_OIDC_AUTHORITY: https://192.168.68.71:8443/realms/pmp
+  # Photo links are signed for this address (pmp-app objectStoreRoute), whichever node serves the page
+  PMP_FILES_ORIGIN: https://192.168.68.63
 ingress:
   redirectToHttps: true

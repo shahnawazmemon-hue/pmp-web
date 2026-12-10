@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "./ApiProvider";
+import { ApiError } from "./client";
 import { useOrg } from "../org/OrgProvider";
 import type {
   Bill,
@@ -7,6 +8,10 @@ import type {
   BillStatus,
   Charge,
   Delinquency,
+  DocumentKind,
+  DocumentOwner,
+  DocumentView,
+  DownloadLink,
   IncomeStatement,
   Lease,
   LeaseBalance,
@@ -14,6 +19,7 @@ import type {
   OwnerStatement,
   Payment,
   Property,
+  Rating,
   RentRoll,
   LeaseStatus,
   RequestStatus,
@@ -23,6 +29,7 @@ import type {
   WorkOrder,
   Unit,
   UnitOccupancy,
+  UploadTicket,
 } from "./types";
 
 // Every key starts with the organization, so switching organizations never shows another's data.
@@ -248,4 +255,85 @@ export function usePropertyNames(): Map<string, string> {
   const names = new Map<string, string>();
   for (const row of roll.data?.rows ?? []) names.set(row.propertyId, row.address);
   return names;
+}
+
+// ---- ratings ------------------------------------------------------------------------------
+
+/** The job's rating, or null when it has none yet. */
+export function useRating(workOrderId: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("work-order", workOrderId, "rating"),
+    queryFn: async () => {
+      try {
+        return await api.get<Rating>(`/v1/work-orders/${workOrderId}/rating`);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    enabled,
+  });
+}
+
+export function useRate(workOrderId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const key = useKey("work-order", workOrderId, "rating");
+  const vendorsKey = useKey("vendors");
+  return useMutation({
+    mutationFn: ({ stars, comment }: { stars: number; comment: string }) =>
+      api.post<Rating>(`/v1/work-orders/${workOrderId}/rating`, { stars, comment: comment.trim() || undefined }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({ queryKey: vendorsKey });
+    },
+  });
+}
+
+// ---- documents and photos -----------------------------------------------------------------
+
+export function useDocuments(ownerType: DocumentOwner, ownerId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("documents", ownerType, ownerId),
+    queryFn: () => api.get<DocumentView[]>("/v1/documents", { ownerType, ownerId }),
+  });
+}
+
+/** A short-lived signed link: refreshed before it expires (links last 5 minutes). */
+export function useDownloadLink(documentId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: useKey("document", documentId, "link"),
+    queryFn: () => api.get<DownloadLink>(`/v1/documents/${documentId}/download`),
+    staleTime: 2 * 60_000,
+    refetchInterval: 4 * 60_000,
+  });
+}
+
+/**
+ * Upload: the API signs a PUT for this exact type and size, the browser sends the file straight to
+ * the object store (no token: the signature is the permission), then the API checks it arrived.
+ */
+export function useUpload(ownerType: DocumentOwner, ownerId: string, kind: DocumentKind) {
+  const api = useApi();
+  const client = useQueryClient();
+  const key = useKey("documents", ownerType, ownerId);
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const ticket = await api.post<UploadTicket>("/v1/documents/uploads", {
+        ownerType,
+        ownerId,
+        kind,
+        fileName: file.name,
+        contentType: file.type || "application/octet-stream",
+        sizeBytes: file.size,
+      });
+      const put = await fetch(ticket.uploadUrl, { method: "PUT", headers: ticket.headers, body: file });
+      if (!put.ok) throw new ApiError(put.status, `The upload of ${file.name} failed (${put.status})`);
+      return api.post<DocumentView>(`/v1/documents/${ticket.documentId}/complete`);
+    },
+    onSettled: () => void client.invalidateQueries({ queryKey: key }),
+  });
 }

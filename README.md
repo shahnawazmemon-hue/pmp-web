@@ -38,7 +38,7 @@ npm run build        # dist/
 | Leases | staff | every lease by status: active, drafts, ended |
 | Lease | staff | people, rent, deposit, what is owed, charges, payments |
 | Maintenance | staff | requests by status, urgency and dispatch deadline (late ones in red) |
-| Request | staff (managers assign) | what was reported, every work order, and matching vendors to assign with a quote |
+| Request | staff (managers assign) | what was reported with its photos (staff add more), every work order (automatic emergency offers marked, lapsed ones kept), the rating of a done job (managers rate one nobody rated), and matching vendors to assign with a quote |
 | Vendors | staff | trades, licence and insurance dates (lapsed in red), rating, whether they use the app |
 | Vendor bills | staff (managers act) | approve, reject with a reason, pay through the app, record a payment made another way, cancel a payout |
 | Reports | staff; members see their owner statement | rent roll, delinquency, income and expenses, owner statement, each as CSV or PDF |
@@ -54,6 +54,7 @@ buttons that would be refused.
 | Keycloak realm URL | `VITE_OIDC_AUTHORITY` | `PMP_OIDC_AUTHORITY` |
 | Keycloak client | `VITE_OIDC_CLIENT_ID` (`pmp-web`) | `PMP_OIDC_CLIENT_ID` |
 | API prefix | (same origin, proxied to `PMP_API`) | `PMP_API_BASE` (empty: same origin) |
+| Photo and document links | (same origin) | `PMP_FILES_ORIGIN` (empty: same origin), allowed in the security policy |
 
 The container writes these to `/config.json` at start-up, so one image serves every environment.
 
