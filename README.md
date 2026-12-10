@@ -64,9 +64,23 @@ nginx (unprivileged, port 8080) serves the built files with a strict Content-Sec
 talks only to its own origin and to Keycloak. Hashed assets are cached for a year; `index.html` and
 `/config.json` never are. `/healthz` answers for probes.
 
+## Deployment
+
+On every push to `main`, CI type-checks, tests and builds; publishes the image to
+`ghcr.io/shahnawazmemon-hue/pmp-web` (Intel and ARM, SBOM and provenance, scanned with Trivy) and signs
+it with cosign; then commits its digest to `deploy/helm/pmp-web/values-lan.yaml`. Argo CD (set up by
+pmp-backend, `deploy/argocd/apps/pmp-web.yaml`) sees the change and rolls it out on the LAN cluster.
+
+The console and the API share one address, http://192.168.68.63: the API's Ingress claims `/v1`,
+`/dev` and `/actuator`, this chart's claims everything else. Pods run as an unprivileged user with a
+read-only file system; settings come from the chart's `config` values.
+
+```bash
+kubectl -n pmp get deploy,pods -l app.kubernetes.io/name=pmp-web
+```
+
 ## Not done yet
 
-- Deployment to the LAN cluster next to the API (image publishing, Helm chart, one host for both).
 - Screens for properties, leases, maintenance requests, vendors, members and invitations that change things
   (most are read-only here); the API has no list of service requests or leases yet.
 - A generated API client from the backend's OpenAPI description.

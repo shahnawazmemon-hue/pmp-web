@@ -16,5 +16,6 @@ ENV PMP_OIDC_AUTHORITY=http://localhost:8180/realms/pmp \
 COPY deploy/nginx/default.conf.template deploy/nginx/security-headers.inc.template /etc/nginx/templates/
 COPY --chmod=755 deploy/nginx/15-pmp-config.envsh /docker-entrypoint.d/
 COPY --from=build /app/dist /usr/share/nginx/html
+USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1

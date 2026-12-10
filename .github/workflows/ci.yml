@@ -1,7 +1,8 @@
-# Type-check, test and build on every push and pull request, and check that the image builds.
+# Type-check, test and build on every push and pull request. On main: publish the image, sign it,
+# and point the LAN cluster at it (GitOps: Argo CD rolls it out from deploy/helm/pmp-web).
 #
-# Supply chain: run `pinact run` (brew install pinact) once to pin every action to a full commit
-# SHA, as in pmp-backend; Dependabot then keeps the pins current.
+# Supply chain: run `pinact run` (brew install pinact) once to pin actions/setup-node to a full
+# commit SHA like the others; Dependabot then keeps every pin current.
 name: CI
 
 on:
@@ -16,6 +17,9 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
   build:
@@ -37,17 +41,138 @@ jobs:
       - name: Known vulnerabilities in production dependencies
         run: npm audit --omit=dev --audit-level=high
 
-  image:
-    name: Image builds
+  checks:
+    name: Secrets, misconfiguration, chart
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Trivy (secrets, misconfiguration)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      # Helm is preinstalled on the runner
+      - name: Helm chart renders for the LAN cluster
+        run: |
+          helm lint deploy/helm/pmp-web --values deploy/helm/pmp-web/values-lan.yaml
+          helm template pmp-web deploy/helm/pmp-web --namespace pmp \
+            --values deploy/helm/pmp-web/values-lan.yaml > /dev/null
+
+  image:
+    name: Container image
+    needs: [build, checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    permissions:
+      contents: read
+      packages: write     # push to GitHub Container Registry (main only)
+      id-token: write     # keyless signing: Sigstore issues a short-lived certificate for this workflow
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,format=long
+            type=ref,event=branch
+
+      # 1. Build for this runner and scan before anything is published (pull requests stop here)
+      - name: Build for scanning
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: false
-          tags: pmp-web:ci
+          platforms: linux/amd64
+          load: true
+          tags: pmp-web:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Trivy (image vulnerabilities)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: pmp-web:scan
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      # 2. Publish for Intel and ARM, with SBOM and build provenance
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: push
+        name: Build and push
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha
+
+      # 3. Sign the exact digest: anyone can check it came from this workflow in this repository
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: steps.push.outputs.digest != ''
+
+      - name: Sign image
+        if: steps.push.outputs.digest != ''
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+  # GitOps: record the signed image's digest in Git; Argo CD sees the change and rolls it out
+  promote:
+    name: Deploy to the LAN cluster
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.image.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: promote-lan
+      cancel-in-progress: false
+    permissions:
+      contents: write     # commit the new digest to main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Point the LAN deployment at the new image
+        env:
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          yq -i '.image.digest = strenv(DIGEST)' deploy/helm/pmp-web/values-lan.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Deploy ${DIGEST} to the LAN cluster"
+          for attempt in 1 2 3; do
+            git pull --rebase --quiet origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

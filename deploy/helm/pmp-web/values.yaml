@@ -1,0 +1,39 @@
+# Defaults for any cluster. Environment files (values-lan.yaml) override what differs.
+
+replicas: 2
+
+image:
+  repository: ghcr.io/shahnawazmemon-hue/pmp-web
+  # An immutable digest (CI writes it after signing); a tag is used only when digest is empty
+  digest: ""
+  tag: main
+  pullPolicy: IfNotPresent
+
+# Registry credentials: the docker-registry Secret pmp-backend's bootstrap.sh creates in the namespace
+imagePullSecrets:
+  - name: ghcr-pull
+
+# Where the console signs in and finds the API (written to /config.json when the container starts)
+config:
+  PMP_OIDC_AUTHORITY: http://localhost:8180/realms/pmp
+  PMP_OIDC_CLIENT_ID: pmp-web
+  PMP_API_BASE: ""          # empty: the API is on the same host (its Ingress claims /v1, /dev, /actuator)
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+ingress:
+  enabled: true
+  className: traefik        # k3s ships Traefik
+  host: ""                  # empty: answer on every host name (the node IPs on the LAN)
+  annotations: {}
+
+podDisruptionBudget:
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []
