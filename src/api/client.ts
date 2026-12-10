@@ -99,9 +99,22 @@ export class ApiClient {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (response.ok) return response;
+    // Signed in too long ago for this action (OAuth step-up, RFC 9470): not an expired session, so no
+    // silent sign-in; the page offers to sign in again (see SignInAgain)
+    if (response.status === 401 && isStepUp(response)) {
+      const error = await toError(response);
+      throw new ApiError(401, error.message, RECENT_SIGN_IN);
+    }
     if (response.status === 401) this.session.onUnauthorized?.();
     throw await toError(response);
   }
+}
+
+/** The code of an answer asking the person to sign in again before an action. */
+export const RECENT_SIGN_IN = "auth.recent-sign-in";
+
+function isStepUp(response: Response): boolean {
+  return (response.headers.get("WWW-Authenticate") ?? "").includes("insufficient_user_authentication");
 }
 
 async function toError(response: Response): Promise<ApiError> {

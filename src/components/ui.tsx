@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import { ApiError } from "../api/client";
+import { useContext, type ReactNode } from "react";
+import { AuthContext } from "react-oidc-context";
+import { ApiError, RECENT_SIGN_IN } from "../api/client";
+import { currentPath } from "../auth/AuthGate";
 import { label } from "../lib/format";
 
 export function Loading({ what }: { what?: string }) {
@@ -11,6 +13,7 @@ export function Loading({ what }: { what?: string }) {
 }
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  if (error instanceof ApiError && error.code === RECENT_SIGN_IN) return <SignInAgain message={error.message} />;
   const message = error instanceof Error ? error.message : "Something went wrong.";
   const forbidden = error instanceof ApiError && error.status === 403;
   return (
@@ -96,3 +99,26 @@ export function saveFile(blob: Blob, filename: string): void {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Paying, payouts and role changes need a sign-in from the last few minutes. This signs the person
+ * in again (the password, and their second step if they set one up), then brings them back here to
+ * do it again.
+ */
+export function SignInAgain({ message }: { message: string }) {
+  const auth = useContext(AuthContext);
+  return (
+    <div className="notice warn" role="alert">
+      <span>{message}</span>
+      {auth && (
+        <button
+          className="button small primary"
+          onClick={() => void auth.signinRedirect({ prompt: "login", state: { returnTo: currentPath() } })}
+        >
+          Sign in again
+        </button>
+      )}
+    </div>
+  );
+}
+
