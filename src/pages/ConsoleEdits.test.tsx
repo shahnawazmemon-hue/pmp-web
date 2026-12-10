@@ -46,7 +46,8 @@ function renderAt(fetchMock: Mock<typeof fetch>, path: string, page: ReactNode, 
           >
             <MemoryRouter initialEntries={[path]}>
               <Routes>
-                <Route path="*" element={page} />
+                {/* The page at its own path: "/leases/new" must win over "/leases/:id" */}
+                <Route path={path.split("?")[0]} element={page} />
                 <Route path="/leases/:id" element={<p>Lease page</p>} />
                 <Route path="/properties/:id" element={<p>Property page</p>} />
               </Routes>
