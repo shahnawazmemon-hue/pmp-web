@@ -4,6 +4,7 @@ import { useLeases, usePropertyNames } from "../api/queries";
 import type { LeaseStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { date, money } from "../lib/format";
+import { useOrg } from "../org/OrgProvider";
 
 const TABS: Array<{ status: LeaseStatus | undefined; text: string }> = [
   { status: "ACTIVE", text: "Active" },
@@ -16,10 +17,21 @@ export function LeasesPage() {
   const [status, setStatus] = useState<LeaseStatus | undefined>("ACTIVE");
   const leases = useLeases(status);
   const places = usePropertyNames();
+  const { canManage } = useOrg();
 
   return (
     <>
-      <PageHeader title="Leases" subtitle="Newest start first." />
+      <PageHeader
+        title="Leases"
+        subtitle="Newest start first."
+        actions={
+          canManage && (
+            <Link className="button primary" to="/leases/new">
+              New lease
+            </Link>
+          )
+        }
+      />
       <div className="segmented" role="tablist" aria-label="Lease status">
         {TABS.map((t) => (
           <button key={t.text} role="tab" aria-selected={status === t.status} className={status === t.status ? "on" : ""}

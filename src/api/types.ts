@@ -12,6 +12,24 @@ export interface Money {
 
 export type Role = "ADMIN" | "MANAGER" | "STAFF" | "MEMBER";
 
+/** Someone in the organization: staff, tenants and vendors alike (GET /v1/organization/members). */
+export interface Member {
+  subject: string;
+  role: Role;
+  email: string | null;
+  joinedAt: IsoInstant;
+  invitedBy: string | null;
+}
+
+export interface Invitation {
+  id: Uuid;
+  email: string;
+  role: Role;
+  invitedBy: string;
+  createdAt: IsoInstant;
+  expiresAt: IsoInstant;
+}
+
 export interface Membership {
   orgId: Uuid;
   orgName: string;
@@ -82,10 +100,12 @@ export interface OwnerShare {
 
 export type LeaseStatus = "DRAFT" | "ACTIVE" | "ENDED";
 
+export type PartyRole = "PRIMARY" | "CO_TENANT" | "OCCUPANT" | "GUARANTOR";
+
 export interface Party {
   subject: string;
   email: string | null;
-  role: "PRIMARY" | "CO_TENANT" | "OCCUPANT" | "GUARANTOR";
+  role: PartyRole;
 }
 
 export interface Lease {
@@ -386,3 +406,55 @@ export interface VendorMatch {
   vendor: Vendor;
   distanceKm: number;
 }
+
+// ---- what the create and edit screens send ----
+
+export interface NewProperty {
+  line1: string;
+  city: string;
+  region?: string;
+  postalCode?: string;
+  countryCode: string;
+  latitude: number;
+  longitude: number;
+  timeZone: string;
+  /** Unit labels; left empty, the property gets one unit, "Main". */
+  units: string[];
+}
+
+export interface UnitInput {
+  label: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  areaSqFt?: number;
+  marketRent?: string;
+  currency?: string;
+  offline: boolean;
+}
+
+export interface NewLease {
+  propertyId: Uuid;
+  unitId?: Uuid;
+  startDate: IsoDate;
+  endDate: IsoDate;
+  monthlyRent: string;
+  securityDeposit: string;
+  currency: string;
+  dueDay: number;
+  parties: Array<{ subject: string; email: string | null; role: PartyRole }>;
+}
+
+export interface VendorInput {
+  name: string;
+  trades: Trade[];
+  email?: string;
+  phone?: string;
+  userSubject?: string;
+  baseLatitude: number;
+  baseLongitude: number;
+  serviceRadiusKm: number;
+  licenseExpiresOn: IsoDate;
+  insuranceExpiresOn: IsoDate;
+  active?: boolean;
+}
+

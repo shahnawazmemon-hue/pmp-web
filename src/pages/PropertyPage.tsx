@@ -5,12 +5,18 @@ import type { OwnerShare } from "../api/types";
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, label, money } from "../lib/format";
+import { UnitForm } from "./UnitForm";
+import { useMembers } from "../api/edits";
+import { MemberSelect } from "../components/form";
 
 export function PropertyPage() {
   const { propertyId = "" } = useParams();
   const property = useProperty(propertyId);
   const units = useUnits(propertyId);
   const occupancy = useOccupancy(propertyId);
+  const { canManage } = useOrg();
+  // "new" while adding a unit, a unit's id while changing it
+  const [editing, setEditing] = useState<string | null>(null);
 
   if (property.isPending) return <Loading what="the property" />;
   if (property.isError) return <ErrorBox error={property.error} />;
@@ -24,6 +30,13 @@ export function PropertyPage() {
       <PageHeader
         title={p.line1}
         subtitle={[p.city, p.region, p.postalCode, p.countryCode].filter(Boolean).join(", ")}
+        actions={
+          canManage && (
+            <Link className="button primary" to={`/leases/new?propertyId=${propertyId}`}>
+              New lease
+            </Link>
+          )
+        }
       />
       <section className="stats">
         <Stat label="Units" value={units.data?.length ?? "…"} />
@@ -32,7 +45,15 @@ export function PropertyPage() {
       </section>
 
       <section className="panel">
-        <h2>Units</h2>
+        <h2>
+          Units
+          {canManage && editing === null && (
+            <button className="button small" onClick={() => setEditing("new")}>
+              Add unit
+            </button>
+          )}
+        </h2>
+        {editing === "new" && <UnitForm propertyId={propertyId} onDone={() => setEditing(null)} />}
         {units.isError && <ErrorBox error={units.error} />}
         {units.data && units.data.length === 0 && <Empty>No units yet.</Empty>}
         {units.data && units.data.length > 0 && (
@@ -44,11 +65,21 @@ export function PropertyPage() {
                 <th>Beds / baths</th>
                 <th className="num">Market rent</th>
                 <th>Lease</th>
+                {canManage && <th />}
               </tr>
             </thead>
             <tbody>
               {units.data.map((u) => {
                 const o = byUnit.get(u.id);
+                if (editing === u.id) {
+                  return (
+                    <tr key={u.id}>
+                      <td colSpan={canManage ? 6 : 5}>
+                        <UnitForm propertyId={propertyId} unit={u} onDone={() => setEditing(null)} />
+                      </td>
+                    </tr>
+                  );
+                }
                 return (
                   <tr key={u.id}>
                     <td>{u.label}</td>
@@ -66,6 +97,18 @@ export function PropertyPage() {
                         "—"
                       )}
                     </td>
+                    {canManage && (
+                      <td className="actions-cell">
+                        {o?.status === "VACANT" && (
+                          <Link className="button small" to={`/leases/new?propertyId=${propertyId}&unitId=${u.id}`}>
+                            Lease it
+                          </Link>
+                        )}
+                        <button className="button small" disabled={editing !== null} onClick={() => setEditing(u.id)}>
+                          Edit
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 );
               })}
@@ -83,6 +126,8 @@ function Owners({ propertyId }: { propertyId: string }) {
   const { canManage } = useOrg();
   const owners = useOwners(propertyId);
   const save = useSetOwners(propertyId);
+  const members = useMembers();
+  const emailOf = new Map((members.data ?? []).map((m) => [m.subject, m.email]));
   const [draft, setDraft] = useState<OwnerShare[] | null>(null);
   const current = owners.data;
 
@@ -106,14 +151,14 @@ function Owners({ propertyId }: { propertyId: string }) {
         <table>
           <thead>
             <tr>
-              <th>Owner (account id)</th>
+              <th>Owner</th>
               <th className="num">Share</th>
             </tr>
           </thead>
           <tbody>
             {owners.data.map((o) => (
               <tr key={o.subject}>
-                <td className="mono">{o.subject}</td>
+                <td>{emailOf.get(o.subject) ?? <span className="mono">{o.subject}</span>}</td>
                 <td className="num">{o.share}%</td>
               </tr>
             ))}
@@ -134,11 +179,11 @@ function Owners({ propertyId }: { propertyId: string }) {
         >
           {draft.map((o, i) => (
             <div className="row" key={i}>
-              <input
-                aria-label="Owner account id"
-                placeholder="Owner's account id"
+              <MemberSelect
+                label="Owner"
                 value={o.subject}
-                onChange={(e) => setDraft(draft.map((d, j) => (j === i ? { ...d, subject: e.target.value } : d)))}
+                exclude={draft.map((d) => d.subject)}
+                onChange={(m) => setDraft(draft.map((d, j) => (j === i ? { ...d, subject: m?.subject ?? "" } : d)))}
               />
               <input
                 aria-label="Share in percent"
