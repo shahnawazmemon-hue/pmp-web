@@ -2,6 +2,6 @@
 # image.digest is written by CI (ci.yml, job "promote") after each signed release on main.
 
 image:
-  digest: ""
+  digest: "sha256:f379b298581e3d349e111596f03822d97bb9ab02a385f7e4a4f383f612cbf9bb"
 config:
   PMP_OIDC_AUTHORITY: http://192.168.68.71:8180/realms/pmp
