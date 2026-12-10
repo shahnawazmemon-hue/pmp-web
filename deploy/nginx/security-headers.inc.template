@@ -1,0 +1,6 @@
+# Repeated in every location: nginx drops a server's add_header lines in a location that has its own.
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "DENY" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ${PMP_OIDC_ORIGIN}; frame-src ${PMP_OIDC_ORIGIN}; form-action 'self' ${PMP_OIDC_ORIGIN}; base-uri 'self'; object-src 'none'; frame-ancestors 'none'" always;

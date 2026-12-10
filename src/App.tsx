@@ -1,0 +1,104 @@
+import { useCallback, useMemo, useRef } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { AuthProvider, useAuth } from "react-oidc-context";
+import { WebStorageStateStore } from "oidc-client-ts";
+import { ApiClient, ApiError } from "./api/client";
+import { ApiProvider } from "./api/ApiProvider";
+import { AuthGate, currentPath, onSigninCallback } from "./auth/AuthGate";
+import type { AppConfig } from "./config";
+import { Layout } from "./components/Layout";
+import { OrgProvider, useOrg } from "./org/OrgProvider";
+import { DashboardPage } from "./pages/DashboardPage";
+import { PortfolioPage } from "./pages/PortfolioPage";
+import { PropertyPage } from "./pages/PropertyPage";
+import { LeasePage } from "./pages/LeasePage";
+import { BillsPage } from "./pages/BillsPage";
+import { ReportsPage } from "./pages/ReportsPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: true,
+      // Retrying cannot fix "not allowed" or "not found"
+      retry: (failures, error) =>
+        !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failures < 2,
+    },
+  },
+});
+
+export function App({ config }: { config: AppConfig }) {
+  const origin = window.location.origin;
+  return (
+    <AuthProvider
+      authority={config.oidcAuthority}
+      client_id={config.oidcClientId}
+      redirect_uri={origin + "/"}
+      post_logout_redirect_uri={origin + "/"}
+      scope="openid profile email"
+      userStore={new WebStorageStateStore({ store: window.sessionStorage })}
+      onSigninCallback={onSigninCallback}
+    >
+      <AuthGate>
+        <QueryClientProvider client={queryClient}>
+          <SignedIn apiBase={config.apiBase} />
+        </QueryClientProvider>
+      </AuthGate>
+    </AuthProvider>
+  );
+}
+
+function SignedIn({ apiBase }: { apiBase: string }) {
+  const auth = useAuth();
+  const token = useRef<string | undefined>(undefined);
+  const orgId = useRef<string | undefined>(undefined);
+  token.current = auth.user?.access_token;
+
+  const client = useMemo(
+    () =>
+      new ApiClient(apiBase, {
+        token: () => token.current,
+        orgId: () => orgId.current,
+        onUnauthorized: () => void auth.signinRedirect({ state: { returnTo: currentPath() } }),
+      }),
+    // auth changes identity often; the client only calls signinRedirect, which works from any of them
+    [apiBase],
+  );
+  const setOrg = useCallback((id: string) => {
+    orgId.current = id;
+  }, []);
+
+  return (
+    <ApiProvider client={client}>
+      <OrgProvider onChange={setOrg}>
+        <Routes />
+      </OrgProvider>
+    </ApiProvider>
+  );
+}
+
+function Routes() {
+  const { isStaff } = useOrg();
+  const router = useMemo(
+    () =>
+      createBrowserRouter([
+        {
+          path: "/",
+          element: <Layout />,
+          children: [
+            { index: true, element: isStaff ? <DashboardPage /> : <Navigate to="/reports" replace /> },
+            { path: "portfolio", element: <PortfolioPage /> },
+            { path: "properties/:propertyId", element: <PropertyPage /> },
+            { path: "leases/:leaseId", element: <LeasePage /> },
+            { path: "bills", element: <BillsPage /> },
+            { path: "reports", element: <ReportsPage /> },
+            { path: "*", element: <NotFoundPage /> },
+          ],
+        },
+      ]),
+    [isStaff],
+  );
+  return <RouterProvider router={router} />;
+}

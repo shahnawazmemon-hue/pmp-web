@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from "vitest";
+import { ApiClient, ApiError } from "./client";
+
+function respond(status: number, body?: unknown, headers: Record<string, string> = {}) {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", ...headers },
+  });
+}
+
+describe("ApiClient", () => {
+  it("sends the token and the organization", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respond(200, [{ id: "b1" }]));
+    const api = new ApiClient("", { token: () => "t0k", orgId: () => "org-1" }, fetchMock);
+
+    await expect(api.get("/v1/bills", { status: "PAID", vendorId: undefined })).resolves.toEqual([{ id: "b1" }]);
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("/v1/bills?status=PAID");
+    const headers = init.headers as Headers;
+    expect(headers.get("Authorization")).toBe("Bearer t0k");
+    expect(headers.get("X-Org-Id")).toBe("org-1");
+  });
+
+  it("leaves the organization out when asked", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respond(200, []));
+    const api = new ApiClient("", { token: () => "t", orgId: () => "org-1" }, fetchMock);
+    await api.get("/v1/me/organizations", undefined, { org: false });
+    expect((fetchMock.mock.calls[0]![1].headers as Headers).has("X-Org-Id")).toBe(false);
+  });
+
+  it("repeats list parameters", () => {
+    const api = new ApiClient("", { token: () => undefined, orgId: () => undefined });
+    expect(api.url("/v1/reports/rent-roll", { propertyId: ["a", "b"] })).toBe("/v1/reports/rent-roll?propertyId=a&propertyId=b");
+  });
+
+  it("turns problem details into an ApiError with the API's code", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respond(409, { detail: "Approve the bill before paying it", code: "bill.state" }));
+    const api = new ApiClient("", { token: () => "t", orgId: () => undefined }, fetchMock);
+
+    const error = await api.post("/v1/bills/b1/pay").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, code: "bill.state", message: "Approve the bill before paying it" });
+  });
+
+  it("asks to sign in again on a 401", async () => {
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 401 }));
+    const api = new ApiClient("", { token: () => "old", orgId: () => undefined, onUnauthorized }, fetchMock);
+    await expect(api.get("/v1/bills")).rejects.toMatchObject({ status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledOnce();
+  });
+
+  it("names downloads as the API suggests", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response("a,b\r\n", { status: 200, headers: { "content-disposition": 'attachment; filename="rent-roll-2027-04-15.csv"' } }));
+    const api = new ApiClient("", { token: () => "t", orgId: () => undefined }, fetchMock);
+    const file = await api.download("/v1/reports/rent-roll", { format: "csv" });
+    expect(file.filename).toBe("rent-roll-2027-04-15.csv");
+  });
+});

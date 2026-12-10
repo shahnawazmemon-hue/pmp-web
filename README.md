@@ -1,0 +1,72 @@
+# PMP web console
+
+The browser console for the Property Management Platform ([pmp-backend](https://github.com/shahnawazmemon-hue/pmp-backend)):
+portfolio, leases, vendor bills and reports for property managers and their staff, and owner statements for owners.
+
+React 19 and TypeScript, built with Vite. TanStack Query for server data, React Router for pages,
+sign-in with Keycloak through OpenID Connect (authorization code with PKCE, `react-oidc-context`).
+
+## Run it
+
+Needs Node 22 (`.nvmrc`).
+
+```bash
+npm install
+npm run dev:lan      # API and Keycloak on the LAN cluster (.env.lan)
+npm run dev          # API on this Mac (./gradlew bootRun) and the local Keycloak (.env)
+```
+
+Open http://localhost:5173 and sign in as `landlord1` / `landlord1`. Keycloak accepts the console only
+at that port (and at the cluster's address), which is why the dev server refuses to start on another.
+
+The console calls the API on its own origin (`/v1/...`); the dev server forwards those calls to
+`PMP_API`, so there is no CORS to configure, the same as in production where one host serves both.
+
+```bash
+npm test             # Vitest + Testing Library
+npm run typecheck
+npm run build        # dist/
+```
+
+## What is in it
+
+| Page | Who | Backed by |
+|---|---|---|
+| Dashboard | staff | occupancy, money owed, bills to approve, this month's net |
+| Portfolio | staff | the rent roll as of today, grouped by property, filtered by status or text |
+| Property | staff, owners | details, units with occupancy, owners (managers edit shares) |
+| Lease | staff | people, rent, deposit, what is owed, charges, payments |
+| Vendor bills | staff (managers act) | approve, reject with a reason, pay through the app, record a payment made another way, cancel a payout |
+| Reports | staff; members see their owner statement | rent roll, delinquency, income and expenses, owner statement, each as CSV or PDF |
+
+Someone in several organizations picks one at the top; it is sent as `X-Org-Id` with every request
+and remembered in the browser. What a person can do is decided by the API; the console only hides
+buttons that would be refused.
+
+## Configuration
+
+| Setting | Development (`.env`, `.env.lan`) | Container (environment) |
+|---|---|---|
+| Keycloak realm URL | `VITE_OIDC_AUTHORITY` | `PMP_OIDC_AUTHORITY` |
+| Keycloak client | `VITE_OIDC_CLIENT_ID` (`pmp-web`) | `PMP_OIDC_CLIENT_ID` |
+| API prefix | (same origin, proxied to `PMP_API`) | `PMP_API_BASE` (empty: same origin) |
+
+The container writes these to `/config.json` at start-up, so one image serves every environment.
+
+## Container
+
+```bash
+docker build -t pmp-web .
+docker run --rm -p 8080:8080 -e PMP_OIDC_AUTHORITY=http://192.168.68.71:8180/realms/pmp pmp-web
+```
+
+nginx (unprivileged, port 8080) serves the built files with a strict Content-Security-Policy: the page
+talks only to its own origin and to Keycloak. Hashed assets are cached for a year; `index.html` and
+`/config.json` never are. `/healthz` answers for probes.
+
+## Not done yet
+
+- Deployment to the LAN cluster next to the API (image publishing, Helm chart, one host for both).
+- Screens for properties, leases, maintenance requests, vendors, members and invitations that change things
+  (most are read-only here); the API has no list of service requests or leases yet.
+- A generated API client from the backend's OpenAPI description.

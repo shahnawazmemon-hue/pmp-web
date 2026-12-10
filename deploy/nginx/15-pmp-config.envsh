@@ -1,0 +1,18 @@
+#!/bin/sh
+# Sourced by the nginx image's entrypoint before it fills in the templates (20-envsubst-on-templates.sh).
+# Writes /config.json for the console and works out the sign-in origin for the security headers.
+# Sourced, not run: no "set -e" here, it would change the entrypoint's own shell.
+
+json_string() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+mkdir -p /tmp/pmp
+printf '{"apiBase":"%s","oidcAuthority":"%s","oidcClientId":"%s"}\n' \
+  "$(json_string "${PMP_API_BASE:-}")" \
+  "$(json_string "${PMP_OIDC_AUTHORITY}")" \
+  "$(json_string "$PMP_OIDC_CLIENT_ID")" > /tmp/pmp/config.json
+
+# scheme://host[:port] of the identity provider: the only other origin the page may talk to
+PMP_OIDC_ORIGIN="$(printf '%s' "$PMP_OIDC_AUTHORITY" | sed -E 's#^(https?://[^/]+).*#\1#')"
+export PMP_OIDC_ORIGIN
+# Only these variables are filled in; nginx's own ($uri, $host) are left alone
+export NGINX_ENVSUBST_FILTER="^PMP_"
