@@ -24,6 +24,7 @@ import { NewPropertyPage } from "./pages/NewPropertyPage";
 import { NewLeasePage } from "./pages/NewLeasePage";
 import { TeamPage } from "./pages/TeamPage";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
+import { InboxPage } from "./pages/InboxPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -121,6 +122,7 @@ function Routes() {
             { path: "vendors", element: <VendorsPage /> },
             { path: "bills", element: <BillsPage /> },
             { path: "reports", element: <ReportsPage /> },
+            { path: "inbox", element: <InboxPage /> },
             { path: "*", element: <NotFoundPage /> },
           ],
         },

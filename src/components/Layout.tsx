@@ -2,11 +2,13 @@ import { NavLink, Outlet } from "react-router";
 import { useAuth } from "react-oidc-context";
 import { useOrg } from "../org/OrgProvider";
 import { label } from "../lib/format";
+import { useUnread } from "../api/inbox";
 
 export function Layout() {
   const auth = useAuth();
   const { org, memberships, switchTo, isStaff } = useOrg();
   const profile = auth.user?.profile;
+  const unread = useUnread().data ?? 0;
   const name = profile?.name ?? profile?.preferred_username ?? profile?.email ?? "Signed in";
 
   return (
@@ -48,6 +50,9 @@ export function Layout() {
           )}
           <span className="muted role">{label(org.role)}</span>
           <span className="spacer" />
+          <NavLink to="/inbox" className="bell" aria-label={unread ? `Inbox, ${unread} unread` : "Inbox"}>
+            🔔{unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
+          </NavLink>
           <span className="user">{name}</span>
           <button
             className="button small"
