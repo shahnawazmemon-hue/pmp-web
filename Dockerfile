@@ -1,7 +1,7 @@
 # The console as static files behind nginx. One image for every environment: the sign-in settings
 # come from environment variables at start-up (see deploy/nginx/15-pmp-config.envsh).
 
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
