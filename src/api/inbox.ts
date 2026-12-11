@@ -38,8 +38,10 @@ export function useMarkRead() {
   const client = useQueryClient();
   const inbox = useKey("inbox");
   return useMutation({
-    mutationFn: (id?: string) =>
-      id ? api.post<void>(`/v1/me/notifications/${id}/read`) : api.post<{ unread: number }>("/v1/me/notifications/read", {}),
+    mutationFn: async (id?: string): Promise<void> => {
+      if (id) await api.post<void>(`/v1/me/notifications/${id}/read`);
+      else await api.post<{ unread: number }>("/v1/me/notifications/read", {});
+    },
     onSettled: () => client.invalidateQueries({ queryKey: inbox }),
   });
 }
@@ -47,7 +49,7 @@ export function useMarkRead() {
 /** Where in the console a message's link leads, if anywhere (jobs belong to vendors, not the console). */
 export function consolePath(link: string | null): string | null {
   if (!link) return null;
-  const path = link.split("?")[0];
+  const path = link.split("?")[0] ?? link;
   if (/^\/leases\/[^/]+(\/[a-z-]+)?$/.test(path)) return path;
   if (/^\/service-requests\/[^/]+$/.test(path)) return path;
   return null;
