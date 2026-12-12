@@ -15,6 +15,7 @@ import { PropertyPage } from "./pages/PropertyPage";
 import { LeasePage } from "./pages/LeasePage";
 import { BillsPage } from "./pages/BillsPage";
 import { LeasesPage } from "./pages/LeasesPage";
+import { ProspectLink, ProspectsPage } from "./pages/ProspectsPage";
 import { MaintenancePage } from "./pages/MaintenancePage";
 import { RequestPage } from "./pages/RequestPage";
 import { VendorsPage } from "./pages/VendorsPage";
@@ -25,7 +26,6 @@ import { NewLeasePage } from "./pages/NewLeasePage";
 import { TeamPage } from "./pages/TeamPage";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
 import { InboxPage } from "./pages/InboxPage";
-import { ProspectLink, ProspectsPage } from "./pages/ProspectsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
