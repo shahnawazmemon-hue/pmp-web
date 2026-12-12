@@ -220,12 +220,12 @@ tr.muted td { color: var(--muted); }
 .nearby h3 { font-size: 1rem; margin: 0 0 0.35rem; }
 .nearby ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 .nearby li { display: flex; flex-direction: column; }
-.small { font-size: 0.8rem; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
-.panel h2 { margin-top: 0; font-size: 1.15rem; }
-.stack { display: grid; gap: 0.6rem; }
-.stack label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
-.stack input, .stack textarea { padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.public .small { font-size: 0.8rem; }
+.public .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.public .panel h2 { margin-top: 0; font-size: 1.15rem; }
+.public .stack { display: grid; gap: 0.6rem; }
+.public .stack label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.public .stack input, .public .stack textarea { padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 860px) {
   .search-body, .listing-columns { grid-template-columns: 1fr; }
