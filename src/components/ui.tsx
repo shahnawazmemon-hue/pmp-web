@@ -51,7 +51,6 @@ const TONES: Record<string, string> = {
   REVIEWING: "info",
   SCHEDULED: "info",
   DONE: "good",
-  DECLINED: "bad",
   WITHDRAWN: "neutral",
   ASSIGNED: "info",
   ACCEPTED: "info",
