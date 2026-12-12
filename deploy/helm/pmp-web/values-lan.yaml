@@ -2,7 +2,7 @@
 # image.digest is written by CI (ci.yml, job "promote") after each signed release on main.
 
 image:
-  digest: "sha256:d25a1b1b9354150225ea79f1bf7e7b22101a58a62969984950b884483cf1d38b"
+  digest: "sha256:1af6368aaba91d165a87aad819a7bb60e59699e17798ac8d0492f9100a1a8aa0"
 config:
   # HTTPS with the LAN's private CA (pmp-backend: deploy/lan/tls.sh); browsers sign in only on secure pages
   PMP_OIDC_AUTHORITY: https://192.168.68.71:8443/realms/pmp
