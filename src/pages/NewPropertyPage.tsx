@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useCreateProperty } from "../api/edits";
+import { useGeocode } from "../api/listings";
+import { ApiError } from "../api/client";
 import { ErrorBox, PageHeader } from "../components/ui";
 import { Field, MapLink, numberOrUndefined, timeZones } from "../components/form";
 
@@ -8,6 +10,7 @@ import { Field, MapLink, numberOrUndefined, timeZones } from "../components/form
 export function NewPropertyPage() {
   const navigate = useNavigate();
   const create = useCreateProperty();
+  const geocode = useGeocode();
   const [line1, setLine1] = useState("");
   const [city, setCity] = useState("");
   const [region, setRegion] = useState("");
@@ -25,13 +28,19 @@ export function NewPropertyPage() {
     .map((u) => u.trim())
     .filter(Boolean);
   const duplicate = unitLabels.find((u, i) => unitLabels.findIndex((v) => v.toLowerCase() === u.toLowerCase()) !== i);
-  const valid =
-    line1.trim() &&
-    city.trim() &&
-    /^[A-Za-z]{2}$/.test(countryCode) &&
-    lat !== undefined && lat >= -90 && lat <= 90 &&
-    lng !== undefined && lng >= -180 && lng <= 180 &&
-    !duplicate;
+  // Both left empty: the API looks the address up on the map when the property is added
+  const noPosition = latitude.trim() === "" && longitude.trim() === "";
+  const positionOk =
+    noPosition ||
+    (lat !== undefined && lat >= -90 && lat <= 90 && lng !== undefined && lng >= -180 && lng <= 180);
+  const valid = line1.trim() && city.trim() && /^[A-Za-z]{2}$/.test(countryCode) && positionOk && !duplicate;
+  const address = {
+    line1: line1.trim(),
+    city: city.trim(),
+    region: region.trim() || undefined,
+    postalCode: postalCode.trim() || undefined,
+    countryCode: countryCode.toUpperCase(),
+  };
 
   return (
     <>
@@ -40,16 +49,12 @@ export function NewPropertyPage() {
         className="panel stack form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!valid || lat === undefined || lng === undefined) return;
+          if (!valid) return;
           create.mutate(
             {
-              line1: line1.trim(),
-              city: city.trim(),
-              region: region.trim() || undefined,
-              postalCode: postalCode.trim() || undefined,
-              countryCode: countryCode.toUpperCase(),
-              latitude: lat,
-              longitude: lng,
+              ...address,
+              latitude: noPosition ? undefined : lat,
+              longitude: noPosition ? undefined : lng,
               timeZone,
               units: unitLabels,
             },
@@ -78,15 +83,41 @@ export function NewPropertyPage() {
 
         <h2>Location</h2>
         <p className="muted small">
-          Vendors are matched by distance from here, and on-site check-in is checked against it.{" "}
+          Vendors are matched by distance from here, on-site check-in is checked against it, and the public listing
+          shows it on the map. Leave both empty to have the address looked up when the property is added.{" "}
           <MapLink address={[line1, city, region, postalCode, countryCode].filter(Boolean).join(", ")} />
         </p>
         <div className="row">
+          <button
+            type="button"
+            className="button small"
+            disabled={!line1.trim() || !city.trim() || !/^[A-Za-z]{2}$/.test(countryCode) || geocode.isPending}
+            onClick={() =>
+              geocode.mutate(address, {
+                onSuccess: (p) => {
+                  setLatitude(p.latitude.toFixed(6));
+                  setLongitude(p.longitude.toFixed(6));
+                },
+              })
+            }
+          >
+            {geocode.isPending ? "Looking up…" : "Find on the map"}
+          </button>
+          {geocode.data && <span className="muted small">Found: {geocode.data.displayName}</span>}
+          {geocode.isError && (
+            <span className="owed small">
+              {geocode.error instanceof ApiError && geocode.error.status === 404
+                ? "The address was not found; check it, or enter the position."
+                : "The map lookup is not available right now; enter the position."}
+            </span>
+          )}
+        </div>
+        <div className="row">
           <Field label="Latitude" hint="−90 to 90, e.g. 41.8789">
-            <input required inputMode="decimal" value={latitude} onChange={(e) => setLatitude(e.target.value)} />
+            <input inputMode="decimal" value={latitude} onChange={(e) => setLatitude(e.target.value)} />
           </Field>
           <Field label="Longitude" hint="−180 to 180, e.g. −87.6359">
-            <input required inputMode="decimal" value={longitude} onChange={(e) => setLongitude(e.target.value)} />
+            <input inputMode="decimal" value={longitude} onChange={(e) => setLongitude(e.target.value)} />
           </Field>
           <Field label="Time zone" hint="Rent falls due at midnight here">
             <select value={timeZone} onChange={(e) => setTimeZone(e.target.value)}>

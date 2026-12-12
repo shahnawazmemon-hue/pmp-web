@@ -6,6 +6,7 @@ import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, label, money } from "../lib/format";
 import { UnitForm } from "./UnitForm";
+import { ListingEditor } from "./ListingEditor";
 import { useMembers } from "../api/edits";
 import { MemberSelect } from "../components/form";
 
@@ -116,6 +117,8 @@ export function PropertyPage() {
           </table>
         )}
       </section>
+
+      {units.data && <ListingEditor property={p} units={units.data} canEdit={canManage} />}
 
       <Owners propertyId={propertyId} />
     </>

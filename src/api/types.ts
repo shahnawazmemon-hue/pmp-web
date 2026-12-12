@@ -349,7 +349,7 @@ export interface Rating {
 }
 
 export type DocumentOwner = "PROPERTY" | "LEASE" | "SERVICE_REQUEST" | "WORK_ORDER";
-export type DocumentKind = "PHOTO" | "VIDEO" | "LEASE_AGREEMENT" | "INVOICE" | "INSPECTION_REPORT" | "RECEIPT" | "OTHER";
+export type DocumentKind = "PHOTO" | "VIDEO" | "FLOOR_PLAN" | "LEASE_AGREEMENT" | "INVOICE" | "INSPECTION_REPORT" | "RECEIPT" | "OTHER";
 
 export interface DocumentView {
   id: Uuid;
@@ -415,8 +415,9 @@ export interface NewProperty {
   region?: string;
   postalCode?: string;
   countryCode: string;
-  latitude: number;
-  longitude: number;
+  /** Left out (both): the API looks the address up on the map. */
+  latitude?: number;
+  longitude?: number;
   timeZone: string;
   /** Unit labels; left empty, the property gets one unit, "Main". */
   units: string[];
