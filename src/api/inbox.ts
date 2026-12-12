@@ -52,5 +52,6 @@ export function consolePath(link: string | null): string | null {
   const path = link.split("?")[0] ?? link;
   if (/^\/leases\/[^/]+(\/[a-z-]+)?$/.test(path)) return path;
   if (/^\/service-requests\/[^/]+$/.test(path)) return path;
+  if (/^\/(tour-requests|applications)\/[^/]+$/.test(path)) return path;
   return null;
 }

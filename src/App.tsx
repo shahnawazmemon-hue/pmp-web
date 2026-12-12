@@ -25,6 +25,7 @@ import { NewLeasePage } from "./pages/NewLeasePage";
 import { TeamPage } from "./pages/TeamPage";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
 import { InboxPage } from "./pages/InboxPage";
+import { ProspectLink, ProspectsPage } from "./pages/ProspectsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -123,6 +124,10 @@ function Routes() {
             { path: "bills", element: <BillsPage /> },
             { path: "reports", element: <ReportsPage /> },
             { path: "inbox", element: <InboxPage /> },
+            { path: "tour-requests", element: <ProspectsPage tab="tours" /> },
+            { path: "tour-requests/:id", element: <ProspectLink tab="tours" /> },
+            { path: "applications", element: <ProspectsPage tab="applications" /> },
+            { path: "applications/:id", element: <ProspectLink tab="applications" /> },
             { path: "*", element: <NotFoundPage /> },
           ],
         },
