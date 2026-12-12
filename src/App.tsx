@@ -26,6 +26,7 @@ import { NewLeasePage } from "./pages/NewLeasePage";
 import { TeamPage } from "./pages/TeamPage";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
 import { InboxPage } from "./pages/InboxPage";
+import { PublicApp } from "./public/PublicApp";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,6 +41,10 @@ const queryClient = new QueryClient({
 });
 
 export function App({ config }: { config: AppConfig }) {
+  // The public site: homes for rent, no sign-in
+  if (window.location.pathname === "/homes" || window.location.pathname.startsWith("/homes/")) {
+    return <PublicApp config={config} />;
+  }
   const origin = window.location.origin;
   return (
     <AuthProvider

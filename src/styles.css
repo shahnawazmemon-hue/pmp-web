@@ -170,3 +170,78 @@ tr.muted td { color: var(--muted); }
 .inbox .read strong { font-weight: 500; }
 .inbox-text { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
 .inbox-item .when { white-space: nowrap; font-size: 0.85rem; }
+
+/* ---- Public site: homes for rent ---- */
+.public { min-height: 100vh; background: var(--bg); }
+.public-top { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--line);
+  background: var(--panel); position: sticky; top: 0; z-index: 10; }
+.public-top .brand { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: inherit; }
+.public-top .spacer { flex: 1; }
+.public-main { max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+.link-button { background: none; border: 0; color: var(--info); cursor: pointer; font: inherit; padding: 0 0.4rem; }
+.search-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; align-items: center; }
+.search-bar input[type="search"] { flex: 1 1 240px; padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.search-bar select { padding: 0.5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--panel); }
+.amenity-filter { position: relative; }
+.amenity-filter summary { cursor: pointer; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.amenity-options { position: absolute; z-index: 20; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 0.75rem; display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 0.35rem; margin-top: 0.25rem; }
+.search-body { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1.2fr); gap: 1rem; align-items: start; }
+.map-panel { position: sticky; top: 4.5rem; }
+.map-panel .search-area { position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); z-index: 5; }
+.result-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.result-list li.selected .result-card { outline: 2px solid var(--info); }
+.result-card { display: grid; grid-template-columns: 160px 1fr; gap: 0.75rem; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.result-card img, .result-card .no-photo { width: 160px; height: 120px; object-fit: cover; display: block; }
+.result-card .no-photo { display: grid; place-items: center; background: rgba(127, 127, 127, 0.12); font-size: 0.85rem; }
+.result-card > div { padding: 0.6rem 0.75rem 0.6rem 0; display: grid; gap: 0.15rem; align-content: start; }
+.tile-map { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #e5e3df;
+  touch-action: none; cursor: grab; user-select: none; }
+.tile-map .tile { position: absolute; width: 256px; height: 256px; pointer-events: none; }
+.tile-map .pin { position: absolute; transform: translate(-50%, -100%); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.15rem 0.5rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.tile-map .pin.selected { background: var(--info); color: #fff; z-index: 2; }
+.map-zoom { position: absolute; right: 0.5rem; top: 0.5rem; display: grid; gap: 0.25rem; }
+.map-zoom button { width: 2rem; height: 2rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel);
+  font-size: 1.1rem; cursor: pointer; }
+.map-attribution { position: absolute; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.85); color: #333;
+  font-size: 0.7rem; padding: 0.1rem 0.35rem; text-decoration: none; }
+.listing-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 0.75rem; }
+.listing-head h1 { margin: 0; }
+.listing-price strong { font-size: 1.6rem; }
+.gallery { margin-bottom: 1.25rem; }
+.gallery.empty { padding: 3rem; text-align: center; border: 1px dashed var(--line); border-radius: 10px; }
+.gallery-main { background: #111; border-radius: 10px; overflow: hidden; display: grid; place-items: center; min-height: 280px; position: relative; }
+.gallery-main img, .gallery-main video { max-width: 100%; max-height: 560px; display: block; }
+.gallery-main .caption { position: absolute; left: 0; bottom: 0; margin: 0; padding: 0.4rem 0.75rem; color: #fff;
+  background: rgba(0, 0, 0, 0.55); border-top-right-radius: 8px; }
+.gallery-strip { list-style: none; display: flex; gap: 0.5rem; padding: 0.5rem 0; margin: 0; overflow-x: auto; }
+.gallery-strip button { border: 2px solid transparent; border-radius: 8px; padding: 0; background: var(--panel); cursor: pointer;
+  width: 96px; height: 72px; overflow: hidden; display: grid; place-items: center; font-size: 0.75rem; }
+.gallery-strip button.selected { border-color: var(--info); }
+.gallery-strip img { width: 100%; height: 100%; object-fit: cover; }
+.listing-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1.5rem; align-items: start; }
+.listing-columns aside { display: grid; gap: 1rem; position: sticky; top: 4.5rem; }
+.listing-columns .description { white-space: pre-wrap; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; }
+.chips li { border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.65rem; font-size: 0.9rem; }
+.policies { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; }
+.policies dt { font-weight: 600; }
+.policies dd { margin: 0; }
+.nearby { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.nearby h3 { font-size: 1rem; margin: 0 0 0.35rem; }
+.nearby ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.nearby li { display: flex; flex-direction: column; }
+.public .small { font-size: 0.8rem; }
+.public .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.public .panel h2 { margin-top: 0; font-size: 1.15rem; }
+.public .stack { display: grid; gap: 0.6rem; }
+.public .stack label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.public .stack input, .public .stack textarea { padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.trap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 860px) {
+  .search-body, .listing-columns { grid-template-columns: 1fr; }
+  .map-panel, .listing-columns aside { position: static; }
+}
