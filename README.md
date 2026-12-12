@@ -86,6 +86,12 @@ read-only file system; settings come from the chart's `config` values.
 kubectl -n pmp get deploy,pods -l app.kubernetes.io/name=pmp-web
 ```
 
+### Without GitHub Actions
+
+`deploy/ship.sh check` builds and tests a branch on the Mac; on main, `deploy/ship.sh deploy` also
+publishes the image and points the LAN cluster at it, as CI would (see pmp-backend's
+`deploy/k8s/README.md`, "Without GitHub Actions").
+
 ## Not done yet
 
 - Screens that create or change properties, units, leases, vendors, members and invitations.
