@@ -1,5 +1,6 @@
 # The LAN cluster (k3s on 192.168.68.63 and .71), next to the API from pmp-backend.
-# image.digest is written by CI (ci.yml, job "promote") after each signed release on main.
+# image.digest is written by CI (ci.yml, job "promote") after each signed release on main, or by
+# deploy/ship.sh deploy on a Mac when GitHub Actions is not available.
 
 image:
   digest: "sha256:f1e19da43fdb5db7d191c4467cad6a15acb96e767ab638ce3c8cf1accddfbd4a"
