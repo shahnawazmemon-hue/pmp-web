@@ -3,6 +3,7 @@ import { useAuth } from "react-oidc-context";
 import { useOrg } from "../org/OrgProvider";
 import { label } from "../lib/format";
 import { useUnread } from "../api/inbox";
+import { BellIcon, Brand } from "./Brand";
 
 export function Layout() {
   const auth = useAuth();
@@ -14,7 +15,7 @@ export function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand">PMP</div>
+        <Brand />
         <nav aria-label="Main">
           {isStaff && (
             <>
@@ -52,7 +53,8 @@ export function Layout() {
           <span className="muted role">{label(org.role)}</span>
           <span className="spacer" />
           <NavLink to="/inbox" className="bell" aria-label={unread ? `Inbox, ${unread} unread` : "Inbox"}>
-            🔔{unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
+            <BellIcon />
+            {unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
           </NavLink>
           <span className="user">{name}</span>
           <button

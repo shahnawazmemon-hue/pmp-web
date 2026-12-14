@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createBrowserRouter, Link, Outlet, RouterProvider } from "react-router";
+import { createBrowserRouter, Link, NavLink, Outlet, RouterProvider } from "react-router";
+import { Brand } from "../components/Brand";
 import { AuthProvider, useAuth } from "react-oidc-context";
 import { WebStorageStateStore } from "oidc-client-ts";
 import { ApiClient, ApiError } from "../api/client";
@@ -79,19 +80,20 @@ function PublicLayout() {
   return (
     <div className="public">
       <header className="public-top">
-        <Link to="/homes" className="brand">
-          PMP Homes
-        </Link>
+        <Brand to="/homes" />
+        <nav aria-label="Site">
+          <NavLink to="/homes" end>
+            Rent
+          </NavLink>
+          {auth.isAuthenticated && <NavLink to="/homes/applications">My applications</NavLink>}
+        </nav>
         <span className="spacer" />
         {auth.isAuthenticated ? (
-          <>
-            <Link to="/homes/applications">My applications</Link>
-            <button className="link-button" onClick={() => void auth.signoutRedirect()}>
-              Sign out
-            </button>
-          </>
+          <button className="button small" onClick={() => void auth.signoutRedirect()}>
+            Sign out
+          </button>
         ) : (
-          <button className="link-button" onClick={() => void auth.signinRedirect({ state: { returnTo: window.location.pathname } })}>
+          <button className="button small" onClick={() => void auth.signinRedirect({ state: { returnTo: window.location.pathname } })}>
             Sign in
           </button>
         )}
