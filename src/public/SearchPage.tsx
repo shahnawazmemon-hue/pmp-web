@@ -3,6 +3,9 @@ import { Link, useSearchParams } from "react-router";
 import { label, money } from "../lib/format";
 import { AMENITIES, PROPERTY_TYPES, useListings, type Listing, type ListingFilters } from "./api";
 import { bboxOf, fit, TileMap, type MapView } from "./TileMap";
+import { HouseIcon, SearchIcon } from "../components/Brand";
+
+const PETS: Record<string, string> = { CATS: "Cats OK", DOGS: "Dogs OK", CATS_AND_DOGS: "Pets OK" };
 
 const START: MapView = { latitude: 41.8781, longitude: -87.6298, zoom: 11 };
 const KEYS = ["q", "minBedrooms", "maxRent", "types", "amenities", "pets", "bbox", "sort", "page"] as const;
@@ -44,15 +47,19 @@ export function SearchPage() {
 
   return (
     <div className="public-search">
+<h1 className="sr-only">Homes for rent</h1>
       <form className="search-bar" onSubmit={(e) => e.preventDefault()} role="search">
-        <input
-          type="search"
-          placeholder="City, street or ZIP"
-          aria-label="Where"
-          defaultValue={filters.q}
-          onKeyDown={(e) => e.key === "Enter" && set("q", (e.target as HTMLInputElement).value.trim())}
-          onBlur={(e) => set("q", e.target.value.trim())}
-        />
+        <label className="where">
+          <SearchIcon />
+          <input
+            type="search"
+            placeholder="City, neighborhood or ZIP"
+            aria-label="Where"
+            defaultValue={filters.q}
+            onKeyDown={(e) => e.key === "Enter" && set("q", (e.target as HTMLInputElement).value.trim())}
+            onBlur={(e) => set("q", e.target.value.trim())}
+          />
+        </label>
         <select aria-label="Bedrooms" value={filters.minBedrooms ?? ""} onChange={(e) => set("minBedrooms", e.target.value)}>
           <option value="">Any beds</option>
           {[0, 1, 2, 3, 4].map((n) => (
@@ -157,16 +164,26 @@ function ResultCard({ listing: l }: { listing: Listing }) {
         <img src={cover.thumbUrl} alt={cover.caption ?? ""} loading="lazy" />
       ) : (
         <div className="no-photo" aria-hidden>
-          No photo yet
+          <HouseIcon size={40} />
         </div>
       )}
-      <div>
-        <strong>{rent(l)}</strong>
-        <span className="muted">/month</span>
+      <div className="body">
+        <div>
+          <span className="price">{rent(l)}</span>
+          <span className="muted small"> /month</span>
+        </div>
         <div>{facts(l)}</div>
-        <div className="muted">
+        <div className="muted small">
           {l.line1}
           {l.unitLabel && l.unitLabel !== "Main" ? `, ${l.unitLabel}` : ""}, {l.city}
+        </div>
+        <div className="tag-row">
+          {l.amenities.slice(0, 2).map((a) => (
+            <span key={a} className="tag">
+              {label(a)}
+            </span>
+          ))}
+          {l.pets !== "NONE" && <span className="tag coral">{PETS[l.pets] ?? "Pets OK"}</span>}
         </div>
       </div>
     </Link>

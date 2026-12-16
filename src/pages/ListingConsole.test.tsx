@@ -199,7 +199,7 @@ describe("NewPropertyPage address lookup", () => {
     renderAt(fetchMock, "/properties/new", <NewPropertyPage />);
     await userEvent.type(screen.getByLabelText("Street address"), "1060 W Addison St");
     await userEvent.type(screen.getByLabelText("City"), "Chicago");
-    expect(screen.getByRole("button", { name: "Add property" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     await userEvent.click(screen.getByRole("button", { name: "Find on the map" }));
     expect(await screen.findByText(/Wrigley Field/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Latitude/)).toHaveValue("41.948400");
