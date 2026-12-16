@@ -1,9 +1,65 @@
-import { NavLink, Outlet } from "react-router";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "react-oidc-context";
 import { useOrg } from "../org/OrgProvider";
 import { label } from "../lib/format";
 import { useUnread } from "../api/inbox";
 import { BellIcon, Brand } from "./Brand";
+import { Icon, type IconName } from "./Icons";
+
+interface Item {
+  to: string;
+  name: string;
+  icon: IconName;
+  end?: boolean;
+  staff?: boolean;
+}
+
+/** The menu, in the groups people think in. */
+const GROUPS: { title?: string; items: Item[] }[] = [
+  { items: [{ to: "/", name: "Overview", icon: "overview", end: true, staff: true }, { to: "/inbox", name: "Inbox", icon: "inbox" }] },
+  { title: "Portfolio", items: [{ to: "/portfolio", name: "Properties", icon: "properties", staff: true }] },
+  {
+    title: "Operations",
+    items: [
+      { to: "/leases", name: "Leases", icon: "leases", staff: true },
+      { to: "/tour-requests", name: "Prospects", icon: "prospects", staff: true },
+      { to: "/maintenance", name: "Maintenance", icon: "maintenance", staff: true },
+    ],
+  },
+  {
+    title: "Vendors",
+    items: [
+      { to: "/vendors", name: "Vendors", icon: "vendors", staff: true },
+      { to: "/bills", name: "Vendor bills", icon: "bills", staff: true },
+    ],
+  },
+  {
+    title: "Organization",
+    items: [
+      { to: "/team", name: "Team", icon: "team", staff: true },
+      { to: "/reports", name: "Reports", icon: "reports" },
+    ],
+  },
+];
+
+/** Where a page sits, for the path in the top bar: the first part of its address. */
+const PLACES: Record<string, [string, string]> = {
+  "": ["", "Overview"],
+  inbox: ["", "Inbox"],
+  portfolio: ["Portfolio", "Properties"],
+  properties: ["Portfolio", "Properties"],
+  leases: ["Operations", "Leases"],
+  "tour-requests": ["Operations", "Prospects"],
+  applications: ["Operations", "Prospects"],
+  maintenance: ["Operations", "Maintenance"],
+  "service-requests": ["Operations", "Maintenance"],
+  "work-orders": ["Operations", "Maintenance"],
+  vendors: ["Vendors", "Vendors"],
+  bills: ["Vendors", "Vendor bills"],
+  team: ["Organization", "Team"],
+  reports: ["Organization", "Reports"],
+};
 
 export function Layout() {
   const auth = useAuth();
@@ -11,63 +67,128 @@ export function Layout() {
   const profile = auth.user?.profile;
   const unread = useUnread().data ?? 0;
   const name = profile?.name ?? profile?.preferred_username ?? profile?.email ?? "Signed in";
+  const initials = name
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [location.pathname]);
+
+  const first = location.pathname.split("/")[1] ?? "";
+  const [section, page] = PLACES[first] ?? ["", ""];
+  const deeper = location.pathname.split("/").filter(Boolean).length > 1;
+  const visible = (i: Item) => isStaff || !i.staff;
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={menuOpen ? "shell menu-open" : "shell"}>
+      <aside className="sidebar" aria-label="Menu">
         <Brand />
+        {memberships.length > 1 ? (
+          <label className="org-switch">
+            <span className="sr-only">Organization</span>
+            <select value={org.orgId} onChange={(e) => switchTo(e.target.value)}>
+              {memberships.map((m) => (
+                <option key={m.orgId} value={m.orgId}>
+                  {m.orgName}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <span className="org-name">{org.orgName}</span>
+        )}
         <nav aria-label="Main">
-          {isStaff && (
-            <>
-              <NavLink to="/" end>
-                Dashboard
-              </NavLink>
-              <NavLink to="/portfolio">Portfolio</NavLink>
-              <NavLink to="/leases">Leases</NavLink>
-              <NavLink to="/tour-requests">Prospects</NavLink>
-              <NavLink to="/maintenance">Maintenance</NavLink>
-              <NavLink to="/vendors">Vendors</NavLink>
-              <NavLink to="/bills">Vendor bills</NavLink>
-              <NavLink to="/team">Team</NavLink>
-            </>
-          )}
-          <NavLink to="/reports">Reports</NavLink>
+          {GROUPS.map((g) => {
+            const items = g.items.filter(visible);
+            if (items.length === 0) return null;
+            return (
+              <div className="nav-group" key={g.title ?? "top"}>
+                {g.title && <div className="nav-group-title">{g.title}</div>}
+                {items.map((i) => (
+                  <NavLink key={i.to} to={i.to} end={i.end}>
+                    <Icon name={i.icon} />
+                    {i.name}
+                    {i.to === "/inbox" && unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })}
         </nav>
+        <div className="sidebar-foot">
+          <span className="avatar" aria-hidden>
+            {initials || "?"}
+          </span>
+          <span className="who">
+            <strong>{name}</strong>
+            <span className="muted">{label(org.role)}</span>
+          </span>
+          <button
+            className="button small"
+            aria-label="Sign out"
+            title="Sign out"
+            onClick={() => void auth.signoutRedirect({ post_logout_redirect_uri: window.location.origin + "/" })}
+          >
+            <Icon name="signout" size={16} />
+          </button>
+        </div>
       </aside>
+      <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden />
       <div className="main">
         <header className="topbar">
-          {memberships.length > 1 ? (
-            <label className="org-switch">
-              <span className="sr-only">Organization</span>
-              <select value={org.orgId} onChange={(e) => switchTo(e.target.value)}>
-                {memberships.map((m) => (
-                  <option key={m.orgId} value={m.orgId}>
-                    {m.orgName}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <span className="org-name">{org.orgName}</span>
-          )}
-          <span className="muted role">{label(org.role)}</span>
+          <nav className="crumbs" aria-label="You are here">
+            <button className="button small menu-button" aria-label="Open the menu" onClick={() => setMenuOpen(true)}>
+              <Icon name="menu" />
+            </button>
+            {section && (
+              <>
+                <span>{section}</span>
+                <span className="sep">/</span>
+              </>
+            )}
+            {deeper && page ? (
+              <NavLink to={`/${first === "properties" ? "portfolio" : first}`}>{page}</NavLink>
+            ) : (
+              <span className="here">{page}</span>
+            )}
+          </nav>
           <span className="spacer" />
           <NavLink to="/inbox" className="bell" aria-label={unread ? `Inbox, ${unread} unread` : "Inbox"}>
             <BellIcon />
             {unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
           </NavLink>
-          <span className="user">{name}</span>
-          <button
-            className="button small"
-            onClick={() => void auth.signoutRedirect({ post_logout_redirect_uri: window.location.origin + "/" })}
-          >
-            Sign out
-          </button>
         </header>
         <main className="content">
           <Outlet />
         </main>
       </div>
+      {isStaff && (
+        <nav className="bottom-nav" aria-label="Sections">
+          <NavLink to="/" end>
+            <Icon name="overview" size={22} />
+            Overview
+          </NavLink>
+          <NavLink to="/portfolio">
+            <Icon name="properties" size={22} />
+            Properties
+          </NavLink>
+          <NavLink to="/maintenance">
+            <Icon name="maintenance" size={22} />
+            Repairs
+          </NavLink>
+          <NavLink to="/tour-requests">
+            <Icon name="prospects" size={22} />
+            Prospects
+          </NavLink>
+          <button onClick={() => setMenuOpen(true)}>
+            <Icon name="menu" size={22} />
+            More
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

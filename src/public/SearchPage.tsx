@@ -47,10 +47,7 @@ export function SearchPage() {
 
   return (
     <div className="public-search">
-      <header className="hero">
-        <h1>Find a place that feels like home</h1>
-        <p>Real photos, what is nearby, and a tour in two taps.</p>
-      </header>
+<h1 className="sr-only">Homes for rent</h1>
       <form className="search-bar" onSubmit={(e) => e.preventDefault()} role="search">
         <label className="where">
           <SearchIcon />

@@ -67,7 +67,7 @@ export function TileMap({
   pins,
   selected,
   onSelect,
-  height = 420,
+  height: preferred = 420,
 }: {
   view: MapView;
   onViewChange: (view: MapView, size: { width: number; height: number }) => void;
@@ -78,15 +78,22 @@ export function TileMap({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
+  // The height it was given, until it is laid out: a stylesheet may stretch it (the search page's map fills the column)
+  const [measured, setMeasured] = useState<number | null>(null);
+  const height = measured ?? preferred;
   const drag = useRef<{ x: number; y: number; centre: { x: number; y: number }; moved: boolean } | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const element = box.current;
     if (!element) return;
-    setWidth(element.clientWidth || 640);
+    const measure = () => {
+      setWidth(element.clientWidth || 640);
+      setMeasured(element.clientHeight || null);
+    };
+    measure();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth || 640));
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -138,7 +145,7 @@ export function TileMap({
     <div
       ref={box}
       className="tile-map"
-      style={{ height }}
+      style={{ height: preferred }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

@@ -113,21 +113,27 @@ describe("NewLeasePage", () => {
 });
 
 describe("NewPropertyPage", () => {
-  it("needs a location and refuses a unit twice", async () => {
+  it("walks through address, units and review, and refuses a unit twice", async () => {
     const fetchMock = api({}, { id: "p7" });
     renderAt(fetchMock, "/properties/new", <NewPropertyPage />);
+    const proceed = () => screen.getByRole("button", { name: "Continue" });
+    expect(proceed()).toBeDisabled();
     await userEvent.type(screen.getByLabelText("Street address"), "1060 W Addison St");
     await userEvent.type(screen.getByLabelText("City"), "Chicago");
+    await userEvent.type(screen.getByLabelText(/^Latitude/), "41.9484");
+    expect(proceed()).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/^Longitude/), "-87.6553");
+    await userEvent.click(proceed());
+
     await userEvent.type(screen.getByLabelText(/^Unit labels/), "1A, 1B, 1a");
     expect(screen.getByText("“1a” is there twice.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add property" })).toBeDisabled();
-
+    expect(proceed()).toBeDisabled();
     await userEvent.clear(screen.getByLabelText(/^Unit labels/));
     await userEvent.type(screen.getByLabelText(/^Unit labels/), "1A\n1B");
-    await userEvent.type(screen.getByLabelText(/^Latitude/), "41.9484");
-    await userEvent.type(screen.getByLabelText(/^Longitude/), "-87.6553");
-    await userEvent.click(screen.getByRole("button", { name: "Add property" }));
+    await userEvent.click(proceed());
 
+    expect(screen.getByText("1A, 1B")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add property" }));
     expect(await screen.findByText("Property page")).toBeInTheDocument();
     expect(sent(fetchMock, "/v1/properties")).toMatchObject({
       line1: "1060 W Addison St",

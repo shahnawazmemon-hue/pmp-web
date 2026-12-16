@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 
 /** The name people see. */
-export const BRAND = "Nestly";
+export const BRAND = "Ledger";
 
 /** The house mark and the name: links home. */
 export function Brand({ to = "/" }: { to?: string }) {
   return (
     <Link to={to} className="brand" aria-label={`${BRAND} home`}>
-      <HouseIcon />
+      <HouseIcon size={18} />
       <span>{BRAND}</span>
     </Link>
   );
