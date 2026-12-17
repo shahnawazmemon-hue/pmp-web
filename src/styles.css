@@ -382,3 +382,10 @@ tr.muted td { color: var(--muted); }
 .start-org { display: flex; flex-direction: column; gap: 0.75rem; text-align: left; margin-top: 1.25rem; }
 .start-org .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .center-card .or { margin: 1.25rem 0 0; }
+.invite-result { margin-top: 0.75rem; }
+.join-code { font-family: var(--mono, ui-monospace, monospace); font-size: 1.15rem; letter-spacing: 0.08em; padding: 0.1rem 0.4rem; border: 1px dashed var(--line); border-radius: 6px; }
+.welcome { max-width: 560px; }
+.welcome .choices { display: grid; gap: 0.6rem; margin-top: 1rem; text-align: left; }
+.welcome .choice { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); cursor: pointer; font: inherit; text-align: left; }
+.welcome .choice:hover, .welcome .choice:focus-visible { border-color: var(--accent); }
+.welcome .link { margin-top: 1rem; background: none; border: 0; color: var(--accent); cursor: pointer; }

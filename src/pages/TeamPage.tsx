@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "react-oidc-context";
 import { useChangeRole, useInvitations, useInvite, useMembers, useRemoveMember, useRevokeInvitation } from "../api/edits";
-import type { Role } from "../api/types";
+import type { Role, InvitePurpose } from "../api/types";
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { Field } from "../components/form";
@@ -15,8 +15,8 @@ const ROLES: Array<{ role: Role; what: string }> = [
 ];
 
 /**
- * Who is in the organization and who is invited. People join only by invitation: an email with a
- * link that works once, for that address. Tenants and vendors join as members.
+ * Who is in the organization and who is invited. The team joins by an email link; tenants and owners
+ * join as members by email (by themselves, once they sign in with it), by the link, or by a code.
  */
 export function TeamPage() {
   const { canManage, org } = useOrg();
@@ -29,8 +29,10 @@ export function TeamPage() {
   const changeRole = useChangeRole();
   const remove = useRemoveMember();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("MEMBER");
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [role, setRole] = useState<Role>("STAFF");
+  const [purpose, setPurpose] = useState<InvitePurpose>("TENANT");
+  const [issued, setIssued] = useState<{ email?: string; code?: string } | null>(null);
+  const team = purpose === "TEAM";
 
   return (
     <>
@@ -42,10 +44,10 @@ export function TeamPage() {
           onSubmit={(e) => {
             e.preventDefault();
             invite.mutate(
-              { email, role },
+              { email, role, purpose },
               {
-                onSuccess: () => {
-                  setSentTo(email.trim());
+                onSuccess: (sent) => {
+                  setIssued({ email: sent.invitation.email, code: sent.code });
                   setEmail("");
                 },
               },
@@ -54,27 +56,50 @@ export function TeamPage() {
         >
           <h2>Invite someone</h2>
           <div className="row">
-            <Field label="Email">
-              <input type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
-            </Field>
-            <Field label="Joins as" hint={ROLES.find((r) => r.role === role)?.what}>
-              <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                {/* Managers bring in staff and members; only admins hand out management rights */}
-                {ROLES.filter((r) => isAdmin || r.role === "MEMBER" || r.role === "STAFF").map((r) => (
-                  <option key={r.role} value={r.role}>
-                    {label(r.role)}
-                  </option>
-                ))}
+            <Field label="Who">
+              <select value={purpose} onChange={(e) => { setPurpose(e.target.value as InvitePurpose); setIssued(null); }}>
+                <option value="TENANT">A tenant</option>
+                <option value="OWNER">A property owner</option>
+                <option value="TEAM">Someone on your team</option>
               </select>
             </Field>
-            <button className="button primary" disabled={invite.isPending || !email.trim()}>
-              Send invitation
+            <Field label={team ? "Email" : "Email (optional)"}
+              hint={team ? undefined : "With it, they are connected as soon as they sign up. Without it, give them the code."}>
+              <input type="email" required={team} maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Field>
+            {team && (
+              <Field label="Joins as" hint={ROLES.find((r) => r.role === role)?.what}>
+                <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+                  {/* Managers bring in staff and members; only admins hand out management rights */}
+                  {ROLES.filter((r) => isAdmin || r.role === "MEMBER" || r.role === "STAFF").map((r) => (
+                    <option key={r.role} value={r.role}>
+                      {label(r.role)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            <button className="button primary" disabled={invite.isPending || (team && !email.trim())}>
+              {team || email.trim() ? "Send invitation" : "Get a code"}
             </button>
           </div>
-          {sentTo && !invite.isError && (
-            <p className="muted small" role="status">
-              Sent to {sentTo}. They sign in (or create an account) with that address and open the link; it lasts 7 days.
-            </p>
+          {issued && !invite.isError && (
+            <div className="invite-result" role="status">
+              {issued.code && (
+                <p>
+                  Join code: <strong className="join-code">{issued.code}</strong>
+                  <span className="muted small"> · they enter it in the app after signing up; it works once, for 7 days</span>
+                </p>
+              )}
+              {issued.email && (
+                <p className="muted small">
+                  Sent to {issued.email}.{" "}
+                  {team
+                    ? "They sign in (or create an account) with that address and open the link; it lasts 7 days."
+                    : "When they sign up with that address, they're connected by themselves."}
+                </p>
+              )}
+            </div>
           )}
           {invite.isError && <ErrorBox error={invite.error} />}
         </form>
@@ -92,6 +117,7 @@ export function TeamPage() {
               <thead>
                 <tr>
                   <th>Email</th>
+                  <th>For</th>
                   <th>Joins as</th>
                   <th>Sent</th>
                   <th>Expires</th>
@@ -101,7 +127,8 @@ export function TeamPage() {
               <tbody>
                 {invitations.data.map((i) => (
                   <tr key={i.id}>
-                    <td>{i.email}</td>
+                    <td>{i.email ?? <span className="muted">Code only</span>}</td>
+                    <td>{i.purpose === "TENANT" ? "Tenant" : i.purpose === "OWNER" ? "Owner" : "Team"}</td>
                     <td>{label(i.role)}</td>
                     <td>{date(i.createdAt.slice(0, 10))}</td>
                     <td>{date(i.expiresAt.slice(0, 10))}</td>

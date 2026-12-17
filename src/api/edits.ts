@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "./ApiProvider";
 import { useKey } from "./queries";
 import type {
+  InvitePurpose,
+  IssuedInvitation,
   Invitation,
   Lease,
   Member,
@@ -121,14 +123,21 @@ export function useInvitations(enabled = true) {
   });
 }
 
-/** Sends an invitation by email; the link in it works once, for that address. */
+/**
+ * Invites someone. The team by email (the link works once, for that address); tenants and owners by email
+ * (they join by themselves when they sign in with it), by link, or by the code that comes back.
+ */
 export function useInvite() {
   const api = useApi();
   const client = useQueryClient();
   const invitations = useKey("invitations");
   return useMutation({
-    mutationFn: ({ email, role }: { email: string; role: Role }) =>
-      api.post<Invitation>("/v1/organization/invitations", { email: email.trim(), role }),
+    mutationFn: ({ email, role, purpose = "TEAM" }: { email: string; role?: Role; purpose?: InvitePurpose }) =>
+      api.post<IssuedInvitation>("/v1/organization/invitations", {
+        email: email.trim() || undefined,
+        role: purpose === "TEAM" ? role : undefined,
+        purpose,
+      }),
     onSuccess: () => void client.invalidateQueries({ queryKey: invitations }),
   });
 }
