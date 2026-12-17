@@ -304,8 +304,9 @@ export type Urgency = "EMERGENCY" | "URGENT" | "ROUTINE";
 export type RequestStatus = "OPEN" | "ASSIGNED" | "COMPLETED" | "CANCELLED";
 /** A tenant's request waits for a manager before any provider sees it; staff reports start approved. */
 export type Approval = "PENDING" | "APPROVED" | "REJECTED";
-/** LAPSED: an automatic emergency offer nobody answered in time. */
-export type WorkOrderStatus = "OFFERED" | "ACCEPTED" | "DECLINED" | "LAPSED" | "IN_PROGRESS" | "COMPLETED";
+/** LAPSED: an automatic offer nobody answered in time. WITHDRAWN: another vendor offered the same job accepted first. */
+export type WorkOrderStatus =
+  | "OFFERED" | "ACCEPTED" | "DECLINED" | "LAPSED" | "WITHDRAWN" | "IN_PROGRESS" | "COMPLETED";
 
 export interface ServiceRequest {
   id: Uuid;

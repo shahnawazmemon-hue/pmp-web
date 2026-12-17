@@ -58,6 +58,9 @@ export function RequestPage() {
         <h2>Work orders</h2>
         {orders.isError && <ErrorBox error={orders.error} />}
         {orders.data && orders.data.length === 0 && <Empty>No vendor yet.</Empty>}
+        {orders.data && orders.data.filter((w) => w.status === "OFFERED" && w.autoOffered).length > 1 && (
+          <p className="muted small">Offered to several nearby vendors at once: the first to accept gets the job.</p>
+        )}
         {orders.data && orders.data.length > 0 && (
           <table>
             <thead>
@@ -79,6 +82,7 @@ export function RequestPage() {
                     {w.autoOffered && (
                       <div className="muted small">
                         Automatic{w.status === "OFFERED" && w.answerBy && <> · answer by {dateTime(w.answerBy)}</>}
+                        {w.status === "WITHDRAWN" && <> · another vendor accepted first</>}
                       </div>
                     )}
                   </td>
