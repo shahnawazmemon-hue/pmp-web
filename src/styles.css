@@ -389,3 +389,8 @@ tr.muted td { color: var(--muted); }
 .welcome .choice { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); cursor: pointer; font: inherit; text-align: left; }
 .welcome .choice:hover, .welcome .choice:focus-visible { border-color: var(--accent); }
 .welcome .link { margin-top: 1rem; background: none; border: 0; color: var(--accent); cursor: pointer; }
+
+/* The assistant's offer inside a form: set apart, never in the way */
+.assist { background: var(--bg); border-style: dashed; }
+.assist > .row { justify-content: space-between; align-items: center; }
+.assist p { margin: 0.2rem 0 0; }
