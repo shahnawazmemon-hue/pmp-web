@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useCreateLease, useProperties } from "../api/edits";
+import type { LeaseDraft } from "../api/assistant";
+import { useCreateLease, useMembers, useProperties } from "../api/edits";
 import { useOccupancy } from "../api/queries";
 import type { PartyRole } from "../api/types";
 import { ErrorBox, PageHeader } from "../components/ui";
 import { Field, MemberSelect, MONEY } from "../components/form";
 import { isoDate, label } from "../lib/format";
+import { FillFromLease } from "./FillFromLease";
 
 interface PartyDraft {
   subject: string;
@@ -39,7 +41,33 @@ export function NewLeasePage() {
   const [deposit, setDeposit] = useState("");
   const [dueDay, setDueDay] = useState(1);
   const [parties, setParties] = useState<PartyDraft[]>([{ subject: "", email: null, role: "PRIMARY" }]);
+  const [unmatched, setUnmatched] = useState<string[]>([]);
   const occupancy = useOccupancy(propertyId);
+  const members = useMembers();
+
+  /** The assistant's reading into the form; tenants are matched to people in the organization by email. */
+  function apply(draft: LeaseDraft) {
+    if (draft.startDate || draft.endDate) setTerm([draft.startDate ?? start, draft.endDate ?? end]);
+    if (draft.monthlyRent) setRent(draft.monthlyRent.amount.toFixed(2));
+    if (draft.securityDeposit) setDeposit(draft.securityDeposit.amount.toFixed(2));
+    if (draft.dueDay) setDueDay(draft.dueDay);
+    if (draft.unit) {
+      const unit = units.find((u) => u.label.toLowerCase().replace(/^unit\s*/, "") === draft.unit!.toLowerCase().replace(/^unit\s*/, ""));
+      if (unit) setUnitId(unit.unitId);
+    }
+    const found: PartyDraft[] = [];
+    const missing: string[] = [];
+    for (const t of draft.tenants) {
+      const m = t.email ? (members.data ?? []).find((x) => x.email?.toLowerCase() === t.email!.toLowerCase()) : undefined;
+      if (m && !found.some((f) => f.subject === m.subject)) found.push({ subject: m.subject, email: m.email, role: t.role });
+      else if (!m) missing.push(t.email ? `${t.name} (${t.email})` : t.name);
+    }
+    if (found.length > 0) {
+      if (!found.some((f) => f.role === "PRIMARY")) found[0] = { ...found[0]!, role: "PRIMARY" };
+      setParties(found);
+    }
+    setUnmatched(missing);
+  }
 
   const units = occupancy.data ?? [];
   const chosen = parties.filter((p) => p.subject);
@@ -110,6 +138,7 @@ export function NewLeasePage() {
           )}
         </div>
         {properties.isError && <ErrorBox error={properties.error} />}
+        <FillFromLease propertyId={propertyId} onDraft={apply} />
 
         <h2>Term and rent</h2>
         <div className="row">
@@ -136,6 +165,12 @@ export function NewLeasePage() {
         <p className="muted small">
           One primary tenant, and anyone else on the lease. Not listed? Invite them on the Team page first.
         </p>
+        {unmatched.length > 0 && (
+          <p className="owed small">
+            Named in the lease but not in your organization yet: {unmatched.join(", ")}. Invite them as tenants on the
+            Team page, then choose them here.
+          </p>
+        )}
         {parties.map((p, i) => (
           <div className="row" key={i}>
             <MemberSelect
