@@ -408,6 +408,8 @@ export interface Vendor {
   rating: number | null;
   ratingCount: number;
   active: boolean;
+  /** Set when the vendor came from the marketplace: their details are their own; the organization can only block them. */
+  marketplaceProviderId?: Uuid;
 }
 
 export interface VendorMatch {
@@ -451,6 +453,36 @@ export interface NewLease {
   currency: string;
   dueDay: number;
   parties: Array<{ subject: string; email: string | null; role: PartyRole }>;
+}
+
+/** A repair provider in the marketplace, outside any organization; the platform verifies them. */
+export type ProviderStatus = "SUBMITTED" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+
+export interface Provider {
+  id: Uuid;
+  userSubject: string;
+  businessName: string;
+  contactName?: string;
+  email?: string;
+  phone: string;
+  trades: Trade[];
+  baseLatitude: number;
+  baseLongitude: number;
+  serviceRadiusKm: number;
+  licenseNumber: string;
+  licenseRegion?: string;
+  licenseExpiresOn: IsoDate;
+  insuranceCarrier: string;
+  insurancePolicy: string;
+  insuranceExpiresOn: IsoDate;
+  status: ProviderStatus;
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: IsoInstant;
+  available: boolean;
+  rating: number;
+  ratingCount: number;
+  createdAt: IsoInstant;
 }
 
 export interface VendorInput {

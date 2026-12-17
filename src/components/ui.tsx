@@ -48,6 +48,8 @@ const TONES: Record<string, string> = {
   APPROVED: "info",
   NEW: "warn",
   SUBMITTED: "warn",
+  VERIFIED: "good",
+  SUSPENDED: "bad",
   REVIEWING: "info",
   SCHEDULED: "info",
   DONE: "good",

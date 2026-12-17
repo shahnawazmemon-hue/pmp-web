@@ -14,6 +14,7 @@ import { PortfolioPage } from "./pages/PortfolioPage";
 import { PropertyPage } from "./pages/PropertyPage";
 import { LeasePage } from "./pages/LeasePage";
 import { BillsPage } from "./pages/BillsPage";
+import { ProvidersPage } from "./pages/ProvidersPage";
 import { LeasesPage } from "./pages/LeasesPage";
 import { ProspectLink, ProspectsPage } from "./pages/ProspectsPage";
 import { MaintenancePage } from "./pages/MaintenancePage";
@@ -127,6 +128,7 @@ function Routes() {
             { path: "team", element: <TeamPage /> },
             { path: "vendors", element: <VendorsPage /> },
             { path: "bills", element: <BillsPage /> },
+            { path: "providers", element: <ProvidersPage /> },
             { path: "reports", element: <ReportsPage /> },
             { path: "inbox", element: <InboxPage /> },
             { path: "tour-requests", element: <ProspectsPage tab="tours" /> },

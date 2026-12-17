@@ -4,6 +4,7 @@ import { useAuth } from "react-oidc-context";
 import { useOrg } from "../org/OrgProvider";
 import { label } from "../lib/format";
 import { useUnread } from "../api/inbox";
+import { useMarketplaceAdmin } from "../api/marketplace";
 import { BellIcon, Brand } from "./Brand";
 import { Icon, type IconName } from "./Icons";
 
@@ -13,6 +14,8 @@ interface Item {
   icon: IconName;
   end?: boolean;
   staff?: boolean;
+  /** Only for the platform's reviewers of marketplace providers. */
+  platform?: boolean;
 }
 
 /** The menu, in the groups people think in. */
@@ -32,6 +35,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
     items: [
       { to: "/vendors", name: "Vendors", icon: "vendors", staff: true },
       { to: "/bills", name: "Vendor bills", icon: "bills", staff: true },
+      { to: "/providers", name: "Providers", icon: "providers", platform: true },
     ],
   },
   {
@@ -57,6 +61,7 @@ const PLACES: Record<string, [string, string]> = {
   "work-orders": ["Operations", "Maintenance"],
   vendors: ["Vendors", "Vendors"],
   bills: ["Vendors", "Vendor bills"],
+  providers: ["Vendors", "Providers"],
   team: ["Organization", "Team"],
   reports: ["Organization", "Reports"],
 };
@@ -80,7 +85,8 @@ export function Layout() {
   const first = location.pathname.split("/")[1] ?? "";
   const [section, page] = PLACES[first] ?? ["", ""];
   const deeper = location.pathname.split("/").filter(Boolean).length > 1;
-  const visible = (i: Item) => isStaff || !i.staff;
+  const reviewer = useMarketplaceAdmin().data === true;
+  const visible = (i: Item) => (i.platform ? reviewer : isStaff || !i.staff);
 
   return (
     <div className={menuOpen ? "shell menu-open" : "shell"}>
