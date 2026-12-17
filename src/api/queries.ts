@@ -3,6 +3,7 @@ import { useApi } from "./ApiProvider";
 import { ApiError } from "./client";
 import { useOrg } from "../org/OrgProvider";
 import type {
+  Approval,
   Bill,
   BillPaymentMethod,
   BillStatus,
@@ -25,6 +26,8 @@ import type {
   LeaseStatus,
   RequestStatus,
   ServiceRequest,
+  Trade,
+  Urgency,
   Vendor,
   VendorMatch,
   WorkOrder,
@@ -194,11 +197,11 @@ export function useLeases(status?: LeaseStatus, propertyId?: string) {
 
 // ---- maintenance ----
 
-export function useServiceRequests(status?: RequestStatus, propertyId?: string) {
+export function useServiceRequests(status?: RequestStatus, propertyId?: string, approval?: Approval) {
   const api = useApi();
   return useQuery({
-    queryKey: useKey("service-requests", status ?? "all", propertyId ?? "all"),
-    queryFn: () => api.get<ServiceRequest[]>("/v1/service-requests", { status, propertyId }),
+    queryKey: useKey("service-requests", status ?? "all", propertyId ?? "all", approval ?? "any"),
+    queryFn: () => api.get<ServiceRequest[]>("/v1/service-requests", { status, propertyId, approval }),
   });
 }
 
@@ -224,6 +227,52 @@ export function useVendorMatches(requestId: string, enabled: boolean) {
     queryKey: useKey("service-request", requestId, "vendor-matches"),
     queryFn: () => api.get<VendorMatch[]>(`/v1/service-requests/${requestId}/vendor-matches`, { limit: 10 }),
     enabled,
+  });
+}
+
+export interface ApproveInput {
+  category?: Trade;
+  urgency?: Urgency;
+  costLimit?: string;
+  note?: string;
+}
+
+/** A manager lets a tenant's request go to providers, as reported or changed. */
+export function useApprove(requestId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const requestKey = useKey("service-request", requestId);
+  const listKey = useKey("service-requests");
+  return useMutation({
+    mutationFn: ({ category, urgency, costLimit, note }: ApproveInput) =>
+      api.post<ServiceRequest>(`/v1/service-requests/${requestId}/approve`, {
+        category,
+        urgency,
+        costLimit: costLimit || undefined,
+        currency: costLimit ? "USD" : undefined,
+        note: note?.trim() || undefined,
+      }),
+    onSuccess: (r) => client.setQueryData(requestKey, r),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: requestKey });
+      void client.invalidateQueries({ queryKey: listKey });
+    },
+  });
+}
+
+/** A manager turns a request down; the tenant is told why. */
+export function useReject(requestId: string) {
+  const api = useApi();
+  const client = useQueryClient();
+  const requestKey = useKey("service-request", requestId);
+  const listKey = useKey("service-requests");
+  return useMutation({
+    mutationFn: (reason: string) => api.post<ServiceRequest>(`/v1/service-requests/${requestId}/reject`, { reason }),
+    onSuccess: (r) => client.setQueryData(requestKey, r),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: requestKey });
+      void client.invalidateQueries({ queryKey: listKey });
+    },
   });
 }
 

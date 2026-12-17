@@ -4,6 +4,7 @@ import { useAssign, usePropertyNames, useServiceRequest, useVendorMatches, useVe
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { dateTime, label, money } from "../lib/format";
+import { ApprovalPanel } from "./ApprovalPanel";
 import { AssessmentPanel } from "./AssessmentPanel";
 import { JobRating, RequestPhotos } from "./RequestExtras";
 
@@ -46,6 +47,8 @@ export function RequestPage() {
           {r.escalated && <> · escalated</>}
         </p>
       </section>
+
+      {isStaff && <ApprovalPanel request={r} canDecide={canManage} />}
 
       {isStaff && <AssessmentPanel requestId={r.id} canAsk={isStaff} />}
 
