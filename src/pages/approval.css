@@ -1,0 +1,10 @@
+/* A manager approves or turns down a tenant's repair request */
+.approval.pending { border-left: 4px solid var(--warn, #b45309); }
+.approval.rejected { border-left: 4px solid var(--bad); }
+.approval form { display: flex; flex-direction: column; gap: 0.9rem; }
+.approval-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.9rem; }
+.approval .link { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-weight: 500; }
+.approval .link:hover { text-decoration: underline; }
+.approval .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.approval-line { margin: -0.25rem 0 1rem; }
+@media (max-width: 640px) { .approval .actions .button { flex: 1 1 100%; } }

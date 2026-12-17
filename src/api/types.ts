@@ -302,6 +302,8 @@ export type Trade =
   | "PEST_CONTROL" | "LOCKSMITH" | "CLEANING" | "LANDSCAPING" | "GENERAL";
 export type Urgency = "EMERGENCY" | "URGENT" | "ROUTINE";
 export type RequestStatus = "OPEN" | "ASSIGNED" | "COMPLETED" | "CANCELLED";
+/** A tenant's request waits for a manager before any provider sees it; staff reports start approved. */
+export type Approval = "PENDING" | "APPROVED" | "REJECTED";
 /** LAPSED: an automatic emergency offer nobody answered in time. */
 export type WorkOrderStatus = "OFFERED" | "ACCEPTED" | "DECLINED" | "LAPSED" | "IN_PROGRESS" | "COMPLETED";
 
@@ -319,6 +321,11 @@ export interface ServiceRequest {
   createdAt: IsoInstant;
   dispatchDueAt: IsoInstant;
   escalated: boolean;
+  approval?: Approval;
+  decidedBy?: string;
+  decidedAt?: IsoInstant;
+  costLimit?: Money;
+  decisionNote?: string;
 }
 
 export interface WorkOrder {
