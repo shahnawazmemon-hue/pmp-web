@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiClient } from "../api/client";
 import { ApiProvider } from "../api/ApiProvider";
+import { OrgContext } from "../org/OrgProvider";
 import { AssessmentPanel } from "./AssessmentPanel";
 
 function json(status: number, body: unknown) {
@@ -12,10 +13,15 @@ function json(status: number, body: unknown) {
 
 function renderPanel(fetchMock: ReturnType<typeof vi.fn<typeof fetch>>) {
   const client = new ApiClient("", { token: () => "t", orgId: () => "org-1" }, fetchMock);
+  const membership = { orgId: "org-1", orgName: "Lakeview", role: "MANAGER" as const };
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ApiProvider client={client}>
-        <AssessmentPanel requestId="r1" canAsk />
+        <OrgContext.Provider
+          value={{ org: membership, memberships: [membership], switchTo: () => {}, isStaff: true, canManage: true }}
+        >
+          <AssessmentPanel requestId="r1" canAsk />
+        </OrgContext.Provider>
       </ApiProvider>
     </QueryClientProvider>,
   );
