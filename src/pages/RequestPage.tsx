@@ -6,6 +6,8 @@ import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components
 import { dateTime, label, money } from "../lib/format";
 import { ApprovalPanel } from "./ApprovalPanel";
 import { AssessmentPanel } from "./AssessmentPanel";
+import { activeJob } from "../api/tracking";
+import { MessagesPanel, TimelinePanel, VisitPanel } from "./FollowPanels";
 import { JobRating, RequestPhotos } from "./RequestExtras";
 
 export function RequestPage() {
@@ -13,6 +15,7 @@ export function RequestPage() {
   const { canManage, isStaff } = useOrg();
   const request = useServiceRequest(requestId);
   const orders = useWorkOrders(requestId);
+  const job = activeJob(orders.data);
   const vendors = useVendors();
   const places = usePropertyNames();
 
@@ -103,6 +106,10 @@ export function RequestPage() {
       </section>
 
       {canManage && r.status === "OPEN" && <AssignVendor requestId={r.id} />}
+
+      {job && <VisitPanel job={job} />}
+      {isStaff && job && <MessagesPanel job={job} />}
+      <TimelinePanel requestId={r.id} />
     </>
   );
 }

@@ -1,0 +1,16 @@
+/* Following a repair: visit, messages, timeline */
+.follow .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0 0 0.75rem; }
+.follow .facts dt { color: var(--muted); }
+.follow .facts dd { margin: 0; font-weight: 500; }
+.chat { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; max-height: 22rem; overflow-y: auto; }
+.chat li { max-width: 80%; padding: 0.5rem 0.75rem; border-radius: 12px; background: var(--bg); align-self: flex-start; }
+.chat li.mine { align-self: flex-end; background: var(--accent-soft, var(--info-soft)); }
+.chat .who { font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.chat p { margin: 0.15rem 0; white-space: pre-wrap; }
+.follow form { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.follow form .field { width: 100%; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid var(--line); }
+.timeline li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; }
+.timeline li::before { content: ""; position: absolute; left: calc(-1.1rem - 6px); top: 0.7rem; width: 10px; height: 10px; border-radius: 999px; background: var(--accent); }
+.timeline li:last-child { font-weight: 600; }
+@media (max-width: 640px) { .follow .facts { grid-template-columns: 1fr; } .timeline li { flex-direction: column; gap: 0; } }
