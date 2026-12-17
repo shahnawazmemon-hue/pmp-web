@@ -25,6 +25,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { NewPropertyPage } from "./pages/NewPropertyPage";
 import { NewLeasePage } from "./pages/NewLeasePage";
 import { TeamPage } from "./pages/TeamPage";
+import { NewOrganizationPage } from "./pages/NewOrganizationPage";
 import { AcceptInvitationPage } from "./pages/AcceptInvitationPage";
 import { InboxPage } from "./pages/InboxPage";
 import { PublicApp } from "./public/PublicApp";
@@ -126,6 +127,7 @@ function Routes() {
             { path: "maintenance", element: <MaintenancePage /> },
             { path: "maintenance/:requestId", element: <RequestPage /> },
             { path: "team", element: <TeamPage /> },
+            { path: "organizations/new", element: <NewOrganizationPage /> },
             { path: "vendors", element: <VendorsPage /> },
             { path: "bills", element: <BillsPage /> },
             { path: "providers", element: <ProvidersPage /> },

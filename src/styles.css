@@ -379,3 +379,6 @@ tr.muted td { color: var(--muted); }
   .result-card { grid-template-columns: 120px minmax(0, 1fr); }
   .public-main > :not(.public-search) { padding: 1rem 1rem 0; }
 }
+.start-org { display: flex; flex-direction: column; gap: 0.75rem; text-align: left; margin-top: 1.25rem; }
+.start-org .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.center-card .or { margin: 1.25rem 0 0; }

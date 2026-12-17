@@ -4,6 +4,7 @@ import { useApi } from "../api/ApiProvider";
 import type { Membership, Role } from "../api/types";
 import { readSetting, writeSetting } from "../lib/storage";
 import { ErrorBox, Loading } from "../components/ui";
+import { StartOrganization } from "./StartOrganization";
 
 const STORAGE_KEY = "pmp.org";
 
@@ -69,9 +70,15 @@ export function OrgProvider({ onChange, children }: { onChange: (orgId: string) 
       <div className="center-card">
         <h1>No organization yet</h1>
         <p className="muted">
-          You are signed in, but you do not belong to an organization. Ask a manager to invite you, then open the
-          link in the invitation email.
+          Start one for your company or your own properties. Joining someone else's? Ask a manager to invite you,
+          then open the link in the invitation email.
         </p>
+        <StartOrganization
+          onCreated={(orgId) => {
+            writeSetting(STORAGE_KEY, orgId);
+            setChosen(orgId);
+          }}
+        />
       </div>
     );
   }
