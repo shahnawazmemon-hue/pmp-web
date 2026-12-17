@@ -1,20 +1,27 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { usePropertyNames, useServiceRequests } from "../api/queries";
-import type { RequestStatus } from "../api/types";
+import type { Approval, RequestStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { dateTime, label } from "../lib/format";
 
-const TABS: Array<{ status: RequestStatus | undefined; text: string }> = [
-  { status: "OPEN", text: "Waiting for a vendor" },
+interface Tab {
+  status: RequestStatus | undefined;
+  approval?: Approval;
+  text: string;
+}
+
+const TABS: Tab[] = [
+  { status: "OPEN", approval: "PENDING", text: "Needs approval" },
+  { status: "OPEN", approval: "APPROVED", text: "Waiting for a vendor" },
   { status: "ASSIGNED", text: "With a vendor" },
   { status: "COMPLETED", text: "Done" },
   { status: undefined, text: "All" },
 ];
 
 export function MaintenancePage() {
-  const [status, setStatus] = useState<RequestStatus | undefined>("OPEN");
-  const requests = useServiceRequests(status);
+  const [tab, setTab] = useState<Tab>(TABS[0]);
+  const requests = useServiceRequests(tab.status, undefined, tab.approval);
   const places = usePropertyNames();
   const now = Date.now();
 
@@ -23,15 +30,15 @@ export function MaintenancePage() {
       <PageHeader title="Maintenance" subtitle="Problems reported by tenants and staff, newest first." />
       <div className="segmented" role="tablist" aria-label="Request status">
         {TABS.map((t) => (
-          <button key={t.text} role="tab" aria-selected={status === t.status} className={status === t.status ? "on" : ""}
-                  onClick={() => setStatus(t.status)}>
+          <button key={t.text} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""}
+                  onClick={() => setTab(t)}>
             {t.text}
           </button>
         ))}
       </div>
       {requests.isPending && <Loading what="requests" />}
       {requests.isError && <ErrorBox error={requests.error} onRetry={() => void requests.refetch()} />}
-      {requests.data && requests.data.length === 0 && <Empty>Nothing here.</Empty>}
+      {requests.data && requests.data.length === 0 && <Empty>{tab.approval === "PENDING" ? "No request is waiting for you." : "Nothing here."}</Empty>}
       {requests.data && requests.data.length > 0 && (
         <section className="panel">
           <table>
@@ -47,7 +54,7 @@ export function MaintenancePage() {
             </thead>
             <tbody>
               {requests.data.map((r) => {
-                const late = r.status === "OPEN" && new Date(r.dispatchDueAt).getTime() < now;
+                const late = r.status === "OPEN" && r.approval !== "PENDING" && new Date(r.dispatchDueAt).getTime() < now;
                 return (
                   <tr key={r.id}>
                     <td>
@@ -64,7 +71,7 @@ export function MaintenancePage() {
                       {r.escalated && <div className="small">Escalated</div>}
                     </td>
                     <td>
-                      <StatusBadge status={r.status} />
+                      {r.approval === "PENDING" ? <span className="badge warn">Needs approval</span> : <StatusBadge status={r.status} />}
                     </td>
                   </tr>
                 );
