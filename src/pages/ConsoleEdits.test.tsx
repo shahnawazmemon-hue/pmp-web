@@ -146,16 +146,30 @@ describe("NewPropertyPage", () => {
 });
 
 describe("TeamPage", () => {
-  it("lets a manager invite staff or members, never managers", async () => {
+  it("lets a manager invite staff or members to the team, never managers", async () => {
     const fetchMock = api({ "/v1/organization/members": members, "/v1/organization/invitations": [] });
     renderAt(fetchMock, "/team", <TeamPage />);
+    await userEvent.selectOptions(await screen.findByLabelText("Who"), "TEAM");
     const joinsAs = await screen.findByLabelText(/^Joins as/);
     expect([...(joinsAs as HTMLSelectElement).options].map((o) => o.value)).toEqual(["MEMBER", "STAFF"]);
 
     await userEvent.type(screen.getByLabelText("Email"), "plumber@example.com");
+    await userEvent.selectOptions(joinsAs, "MEMBER");
     await userEvent.click(screen.getByRole("button", { name: "Send invitation" }));
-    await waitFor(() => expect(sent(fetchMock, "/v1/organization/invitations")).toEqual({ email: "plumber@example.com", role: "MEMBER" }));
+    await waitFor(() =>
+      expect(sent(fetchMock, "/v1/organization/invitations")).toEqual({ email: "plumber@example.com", role: "MEMBER", purpose: "TEAM" }),
+    );
     expect(await screen.findByText(/Sent to plumber@example.com/)).toBeInTheDocument();
     expect(screen.getByText("(you)")).toBeInTheDocument();
+  });
+
+  it("gives a code for a tenant when there is no email address", async () => {
+    const fetchMock = api({ "/v1/organization/members": members, "/v1/organization/invitations": [] },
+      { invitation: { id: "i1", role: "MEMBER", purpose: "TENANT" }, token: "tok", code: "K7MQ-4XRP" });
+    renderAt(fetchMock, "/team", <TeamPage />);
+    expect(screen.queryByLabelText(/^Joins as/)).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Get a code" }));
+    await waitFor(() => expect(sent(fetchMock, "/v1/organization/invitations")).toEqual({ purpose: "TENANT" }));
+    expect(await screen.findByText("K7MQ-4XRP")).toBeInTheDocument();
   });
 });

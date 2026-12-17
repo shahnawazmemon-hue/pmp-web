@@ -47,7 +47,7 @@ export function TeamPage() {
               { email, role, purpose },
               {
                 onSuccess: (sent) => {
-                  setIssued({ email: sent.invitation.email, code: sent.code });
+                  setIssued({ email: sent.invitation?.email ?? (email.trim() || undefined), code: sent.code });
                   setEmail("");
                 },
               },
