@@ -394,3 +394,8 @@ tr.muted td { color: var(--muted); }
 .assist { background: var(--bg); border-style: dashed; }
 .assist > .row { justify-content: space-between; align-items: center; }
 .assist p { margin: 0.2rem 0 0; }
+
+/* Messages sent to tenants */
+.notices { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.notices summary { cursor: pointer; }
+.pre { white-space: pre-wrap; }

@@ -4,6 +4,7 @@ import { useOrg } from "../org/OrgProvider";
 import { useCharges, useLease, useLeaseBalance, usePayments } from "../api/queries";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, dateTime, label, money } from "../lib/format";
+import { NoticesPanel } from "./Notices";
 
 export function LeasePage() {
   const { leaseId = "" } = useParams();
@@ -149,6 +150,8 @@ export function LeasePage() {
           </table>
         )}
       </section>
+
+      {canManage && <NoticesPanel target={{ leaseId }} canSend={l.status !== "ENDED"} />}
     </>
   );
 }

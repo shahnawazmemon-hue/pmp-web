@@ -7,6 +7,7 @@ import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../comp
 import { date, label, money } from "../lib/format";
 import { UnitForm } from "./UnitForm";
 import { ListingEditor } from "./ListingEditor";
+import { NoticesPanel } from "./Notices";
 import { useMembers } from "../api/edits";
 import { MemberSelect } from "../components/form";
 
@@ -119,6 +120,8 @@ export function PropertyPage() {
       </section>
 
       {units.data && <ListingEditor property={p} units={units.data} canEdit={canManage} />}
+
+      <NoticesPanel target={{ propertyId }} canSend={canManage} />
 
       <Owners propertyId={propertyId} />
     </>

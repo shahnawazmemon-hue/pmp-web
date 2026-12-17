@@ -108,7 +108,7 @@ export function RequestPage() {
       {canManage && r.status === "OPEN" && <AssignVendor requestId={r.id} />}
 
       {job && <VisitPanel job={job} />}
-      {isStaff && job && <MessagesPanel job={job} />}
+      {isStaff && job && <MessagesPanel job={job} canDraft={canManage} />}
       <TimelinePanel requestId={r.id} />
     </>
   );
