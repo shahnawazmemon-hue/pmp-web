@@ -21,14 +21,29 @@ export interface Member {
   invitedBy: string | null;
 }
 
+/** Why someone is invited: the team (any role), or as a tenant or an owner (always a member). */
+export type InvitePurpose = "TEAM" | "TENANT" | "OWNER";
+
 export interface Invitation {
   id: Uuid;
-  email: string;
+  /** Missing for an invitation by code only. */
+  email?: string;
   role: Role;
   invitedBy: string;
   createdAt: IsoInstant;
   expiresAt: IsoInstant;
+  purpose?: InvitePurpose;
 }
+
+/** Returned once: the link's token, and for tenants and owners a code to read out. */
+export interface IssuedInvitation {
+  invitation: Invitation;
+  token: string;
+  code?: string;
+}
+
+/** What brings someone here, asked once after they register. */
+export type Intent = "MANAGER" | "OWNER" | "TENANT" | "PROSPECT" | "PROVIDER";
 
 export interface Membership {
   orgId: Uuid;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "react-oidc-context";
 import { useOrg } from "../org/OrgProvider";
 import { label } from "../lib/format";
@@ -17,6 +17,8 @@ interface Item {
   /** Only for the platform's reviewers of marketplace providers. */
   platform?: boolean;
 }
+
+const NEW_ORG = "__new";
 
 /** The menu, in the groups people think in. */
 const GROUPS: { title?: string; items: Item[] }[] = [
@@ -63,6 +65,7 @@ const PLACES: Record<string, [string, string]> = {
   bills: ["Vendors", "Vendor bills"],
   providers: ["Vendors", "Providers"],
   team: ["Organization", "Team"],
+  organizations: ["Organization", "New organization"],
   reports: ["Organization", "Reports"],
 };
 
@@ -79,6 +82,7 @@ export function Layout() {
     .map((w) => w[0]!.toUpperCase())
     .join("");
   const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
@@ -92,20 +96,20 @@ export function Layout() {
     <div className={menuOpen ? "shell menu-open" : "shell"}>
       <aside className="sidebar" aria-label="Menu">
         <Brand />
-        {memberships.length > 1 ? (
-          <label className="org-switch">
-            <span className="sr-only">Organization</span>
-            <select value={org.orgId} onChange={(e) => switchTo(e.target.value)}>
-              {memberships.map((m) => (
-                <option key={m.orgId} value={m.orgId}>
-                  {m.orgName}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <span className="org-name">{org.orgName}</span>
-        )}
+        <label className="org-switch">
+          <span className="sr-only">Organization</span>
+          <select
+            value={org.orgId}
+            onChange={(e) => (e.target.value === NEW_ORG ? navigate("/organizations/new") : switchTo(e.target.value))}
+          >
+            {memberships.map((m) => (
+              <option key={m.orgId} value={m.orgId}>
+                {m.orgName}
+              </option>
+            ))}
+            <option value={NEW_ORG}>+ New organization…</option>
+          </select>
+        </label>
         <nav aria-label="Main">
           {GROUPS.map((g) => {
             const items = g.items.filter(visible);

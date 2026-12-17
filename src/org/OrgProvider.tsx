@@ -4,6 +4,7 @@ import { useApi } from "../api/ApiProvider";
 import type { Membership, Role } from "../api/types";
 import { readSetting, writeSetting } from "../lib/storage";
 import { ErrorBox, Loading } from "../components/ui";
+import { Welcome } from "./Welcome";
 
 const STORAGE_KEY = "pmp.org";
 
@@ -32,7 +33,11 @@ export function OrgProvider({ onChange, children }: { onChange: (orgId: string) 
   const api = useApi();
   const memberships = useQuery({
     queryKey: ["me", "organizations"],
-    queryFn: () => api.get<Membership[]>("/v1/me/organizations", undefined, { org: false }),
+    // Someone a landlord invited by their verified email address joins first, then sees that organization
+    queryFn: async () => {
+      await api.post("/v1/me/invitations/join").catch(() => undefined);
+      return api.get<Membership[]>("/v1/me/organizations", undefined, { org: false });
+    },
     staleTime: 5 * 60_000,
   });
   const [chosen, setChosen] = useState<string | null>(() => readSetting(STORAGE_KEY));
@@ -66,13 +71,12 @@ export function OrgProvider({ onChange, children }: { onChange: (orgId: string) 
   if (memberships.isError) return <ErrorBox error={memberships.error} />;
   if (!value) {
     return (
-      <div className="center-card">
-        <h1>No organization yet</h1>
-        <p className="muted">
-          You are signed in, but you do not belong to an organization. Ask a manager to invite you, then open the
-          link in the invitation email.
-        </p>
-      </div>
+      <Welcome
+        onCreated={(orgId) => {
+          writeSetting(STORAGE_KEY, orgId);
+          setChosen(orgId);
+        }}
+      />
     );
   }
   return <OrgContext.Provider value={value}>{children}</OrgContext.Provider>;
