@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useJobMessages, useSendMessage, useTimeline, useTracking } from "../api/tracking";
+import { useAssistant } from "../api/assistant";
+import { useDraftMessage } from "../api/notices";
 import type { WorkOrder } from "../api/types";
 import { ErrorBox } from "../components/ui";
 import { dateTime } from "../lib/format";
@@ -47,10 +49,13 @@ export function VisitPanel({ job }: { job: WorkOrder }) {
 const WHO: Record<string, string> = { REPORTER: "Tenant", VENDOR: "Vendor", STAFF: "Staff" };
 
 /** The conversation about the job: tenant, staff and vendor. */
-export function MessagesPanel({ job }: { job: WorkOrder }) {
+/** {@code canDraft}: the assistant may write a reply for this person to check (managers). */
+export function MessagesPanel({ job, canDraft = false }: { job: WorkOrder; canDraft?: boolean }) {
   const messages = useJobMessages(job.id);
   const send = useSendMessage(job.id);
   const [draft, setDraft] = useState("");
+  const assistant = useAssistant();
+  const write = useDraftMessage({ workOrderId: job.id });
   return (
     <section className="panel follow" aria-labelledby="messages-title">
       <h2 id="messages-title">Messages</h2>
@@ -78,9 +83,24 @@ export function MessagesPanel({ job }: { job: WorkOrder }) {
             onChange={(e) => setDraft(e.target.value)} />
         </label>
         {send.isError && <ErrorBox error={send.error} />}
-        <button className="button primary" type="submit" disabled={send.isPending || !draft.trim()}>
-          {send.isPending ? "Sending…" : "Send"}
-        </button>
+        {write.isError && <ErrorBox error={write.error} />}
+        {write.data && write.data.notes.length > 0 && <p className="owed small">{write.data.notes.join(" ")}</p>}
+        <div className="row">
+          <button className="button primary" type="submit" disabled={send.isPending || !draft.trim()}>
+            {send.isPending ? "Sending…" : "Send"}
+          </button>
+          {canDraft && assistant.data?.enabled && (
+            <button
+              type="button"
+              className="button"
+              disabled={write.isPending}
+              title="The assistant writes a reply from the request and the conversation; you check it and send"
+              onClick={() => write.mutate({ brief: "", current: draft }, { onSuccess: (d) => setDraft(d.body) })}
+            >
+              {write.isPending ? "Writing…" : draft.trim() ? "Improve with the assistant" : "Draft a reply"}
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );

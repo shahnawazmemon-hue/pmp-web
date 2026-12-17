@@ -57,6 +57,31 @@ describe("following a repair", () => {
     });
   });
 
+  it("lets a manager have the assistant draft a reply, which they send themselves", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/v1/assistant")) return json(200, { enabled: true });
+      if (url.endsWith("/v1/assistant/draft-message"))
+        return json(200, { body: "The plumber comes Tuesday at [time].", notes: ["Fill in the time"], model: "qwen" });
+      if (init?.method === "POST")
+        return json(201, { id: "m2", sender: "me", role: "STAFF", body: "The plumber comes Tuesday at 9.", createdAt: "2026-12-17T10:05:00Z" });
+      return json(200, [{ id: "m1", sender: "t", role: "REPORTER", body: "When is someone coming?", createdAt: "2026-12-17T10:00:00Z" }]);
+    });
+    renderWith(fetchMock, <MessagesPanel job={job} canDraft />);
+    await userEvent.click(await screen.findByRole("button", { name: "Draft a reply" }));
+    const box = screen.getByPlaceholderText("Write to the tenant and the vendor");
+    await waitFor(() => expect(box).toHaveValue("The plumber comes Tuesday at [time]."));
+    expect(screen.getByText("Fill in the time")).toBeInTheDocument();
+    const asked = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/v1/assistant/draft-message"));
+    expect(JSON.parse(String(asked?.[1]?.body))).toEqual({ workOrderId: "w1", brief: null, current: null });
+    // Nothing went out until the manager pressed Send
+    expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith("/messages") && i?.method === "POST")).toBe(false);
+    await userEvent.clear(box);
+    await userEvent.type(box, "The plumber comes Tuesday at 9.");
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("The plumber comes Tuesday at 9.")).toBeInTheDocument();
+  });
+
   it("tells the request's story in order", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(json(200, [
       { at: "2026-12-17T09:00:00Z", kind: "REPORTED", text: "Reported: Dripping tap" },
