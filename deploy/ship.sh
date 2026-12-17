@@ -72,15 +72,19 @@ publish() {
   local sha="$1" meta digest
   say "Container image for $PLATFORMS"
   docker buildx inspect "$BUILDER" >/dev/null 2>&1 || docker buildx create --name "$BUILDER" --driver docker-container >/dev/null
+  # A new value each run: Alpine's fixes (apk upgrade) are fetched on every deploy, not once a day,
+  # so a fix published since this morning's build is not kept out by the build cache
+  local OS_STAMP
+  OS_STAMP="$(date -u +%Y%m%dT%H%M%S)"
   if command -v trivy >/dev/null; then
     # Scan before anything is published, as CI does
     docker buildx build --builder "$BUILDER" --platform "linux/$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" \
-      --build-arg OS_UPDATES="$(date -u +%F)" --load -t pmp-web:scan .
+      --build-arg OS_UPDATES="$OS_STAMP" --load -t pmp-web:scan .
     trivy image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 pmp-web:scan
   fi
   meta="$(mktemp)"
   docker buildx build --builder "$BUILDER" --platform "$PLATFORMS" \
-    --build-arg OS_UPDATES="$(date -u +%F)" \
+    --build-arg OS_UPDATES="$OS_STAMP" \
     --label org.opencontainers.image.source=https://github.com/shahnawazmemon-hue/pmp-web \
     --label org.opencontainers.image.revision="$sha" \
     --sbom=true --provenance=mode=max \
