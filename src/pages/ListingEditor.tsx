@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDocuments, useDownloadLink, useUpload } from "../api/queries";
+import { useAssistant, usePickCover, useWriteAdvert } from "../api/assistant";
 import {
   AMENITIES,
   PROPERTY_TYPES,
@@ -87,6 +88,7 @@ function TypeAndUnits({ property, units, canEdit }: { property: Property; units:
               <tr key={u.id}>
                 <td colSpan={canEdit ? 5 : 4}>
                   <AdvertForm
+                    propertyId={property.id}
                     unit={u}
                     saving={advert.isPending}
                     onCancel={() => setEditing(null)}
@@ -142,11 +144,13 @@ function TypeAndUnits({ property, units, canEdit }: { property: Property; units:
 }
 
 function AdvertForm({
+  propertyId,
   unit,
   saving,
   onSave,
   onCancel,
 }: {
+  propertyId: string;
   unit: Unit;
   saving: boolean;
   onSave: (a: { listed: boolean; availableFrom: string | null; description: string | null }) => void;
@@ -154,6 +158,10 @@ function AdvertForm({
 }) {
   const [availableFrom, setAvailableFrom] = useState(unit.availableFrom ?? "");
   const [description, setDescription] = useState(unit.description ?? "");
+  const [ask, setAsk] = useState("");
+  const assistant = useAssistant();
+  const write = useWriteAdvert(propertyId, unit.id);
+  const draft = write.data;
   return (
     <form
       className="stack"
@@ -177,6 +185,40 @@ function AdvertForm({
           onChange={(e) => setDescription(e.target.value)}
         />
       </label>
+      {assistant.data?.enabled && (
+        <div className="panel stack assist">
+          <div className="row">
+            <input
+              aria-label="What to change"
+              placeholder="Anything to mention or change? (optional)"
+              maxLength={300}
+              value={ask}
+              onChange={(e) => setAsk(e.target.value)}
+            />
+            <button
+              type="button"
+              className="button small"
+              disabled={write.isPending}
+              onClick={() => write.mutate(ask, { onSuccess: (d) => setDescription(d.description) })}
+            >
+              {write.isPending ? "Writing…" : description.trim() ? "Rewrite with the assistant" : "Write with the assistant"}
+            </button>
+          </div>
+          <p className="muted small">Written from the listing's facts and photos. Read it before you save: you publish it.</p>
+          {write.isError && <ErrorBox error={write.error} />}
+          {draft && (
+            <div className="stack small" role="status">
+              {draft.flagged.length > 0 && (
+                <p className="owed">
+                  Check these words: adverts must describe the home, not who should live there ({draft.flagged.join(", ")}).
+                </p>
+              )}
+              {draft.highlights.length > 0 && <p>Highlights: {draft.highlights.join(" · ")}</p>}
+              {draft.notes.length > 0 && <p className="muted">Would help: {draft.notes.join(" ")}</p>}
+            </div>
+          )}
+        </div>
+      )}
       <div className="row">
         <button className="button primary small" disabled={saving}>
           Save advert
@@ -301,6 +343,8 @@ function Gallery({ propertyId, units, canEdit }: { propertyId: string; units: Un
   const extras = useListingExtras(propertyId);
   const documents = useDocuments("PROPERTY", propertyId);
   const save = useSaveGallery(propertyId);
+  const assistant = useAssistant();
+  const cover = usePickCover(propertyId);
   const uploads = {
     PHOTO: useUpload("PROPERTY", propertyId, "PHOTO"),
     VIDEO: useUpload("PROPERTY", propertyId, "VIDEO"),
@@ -346,12 +390,42 @@ function Gallery({ propertyId, units, canEdit }: { propertyId: string; units: Un
     setItems(next);
   };
   const busy = Object.values(uploads).some((u) => u.isPending);
+  const photos = items.filter((i) => i.kind === "PHOTO").length;
+  /** The suggested cover first; empty captions filled in. The manager still saves. */
+  const suggestCover = () =>
+    cover.mutate(undefined, {
+      onSuccess: (pick) => {
+        const caption = new Map(pick.captions.map((c) => [c.documentId, c.caption]));
+        const withCaptions = items.map((it) => (it.caption?.trim() ? it : { ...it, caption: caption.get(it.documentId) ?? it.caption }));
+        const chosen = withCaptions.find((it) => it.documentId === pick.documentId);
+        setItems(chosen ? [chosen, ...withCaptions.filter((it) => it !== chosen)] : withCaptions);
+      },
+    });
   const uploadError = Object.values(uploads).find((u) => u.isError)?.error;
 
   return (
     <>
       <h3>Photos, videos and floor plans</h3>
       <p className="muted small">The first photo is the cover in search results. Up to 60 items.</p>
+      {canEdit && assistant.data?.enabled && photos >= 2 && (
+        <div className="row">
+          <button
+            type="button"
+            className="button small"
+            disabled={cover.isPending || dirty}
+            title={dirty ? "Save the gallery first" : undefined}
+            onClick={suggestCover}
+          >
+            {cover.isPending ? "Looking at the photos…" : "Suggest a cover and captions"}
+          </button>
+          {cover.data && !cover.isPending && (
+            <span className="muted small" role="status">
+              Cover suggested{cover.data.reason ? `: ${cover.data.reason}` : ""} Save the gallery to keep it.
+            </span>
+          )}
+        </div>
+      )}
+      {cover.isError && <ErrorBox error={cover.error} />}
       {items.length === 0 && <Empty>Nothing in the gallery yet.</Empty>}
       <ol className="gallery-editor">
         {items.map((item, i) => (

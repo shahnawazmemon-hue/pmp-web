@@ -62,3 +62,33 @@ export function useReadLease(propertyId: string, wait?: number) {
     },
   });
 }
+
+/** A unit's advert drafted from the listing's facts and photos; `flagged`: words to look at before publishing. */
+export interface AdvertDraft {
+  description: string;
+  highlights: string[];
+  notes: string[];
+  flagged: string[];
+  model: string;
+}
+
+export function useWriteAdvert(propertyId: string, unitId: string) {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (instructions: string) =>
+      api.post<AdvertDraft>("/v1/assistant/write-advert", { propertyId, unitId, instructions: instructions.trim() || null }),
+  });
+}
+
+/** The gallery photo the assistant would put first, and a caption for each photo. */
+export interface CoverPick {
+  documentId: string;
+  reason?: string;
+  captions: { documentId: string; caption: string }[];
+  model: string;
+}
+
+export function usePickCover(propertyId: string) {
+  const api = useApi();
+  return useMutation({ mutationFn: () => api.post<CoverPick>("/v1/assistant/pick-cover", { propertyId }) });
+}

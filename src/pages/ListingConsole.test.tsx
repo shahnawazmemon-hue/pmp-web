@@ -137,6 +137,62 @@ describe("ListingEditor", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "Save gallery" })).not.toBeInTheDocument());
   });
 
+  it("drafts an advert and suggests a cover with the assistant", async () => {
+    const fetchMock = api(
+      {
+        "/v1/assistant": { enabled: true },
+        "/v1/properties/p1/listing/extras": {
+          details: noDetails,
+          media: [
+            { documentId: "d1", unitId: null, kind: "PHOTO", caption: "Front" },
+            { documentId: "d2", unitId: null, kind: "PHOTO", caption: null },
+          ],
+        },
+        "/v1/documents": [photo("d1", "front.jpg"), photo("d2", "kitchen.jpg")],
+      },
+      {
+        "POST /v1/assistant/write-advert": {
+          description: "A bright flat. Perfect for a young family.", highlights: ["Parking"], notes: ["Which floor?"],
+          flagged: ["perfect for", "young", "family"], model: "qwen",
+        },
+        "POST /v1/assistant/pick-cover": {
+          documentId: "d2", reason: "The kitchen is bright.", model: "qwen",
+          captions: [{ documentId: "d1", caption: "Outside" }, { documentId: "d2", caption: "Kitchen" }],
+        },
+        "PUT /v1/properties/p1/listing/media": {
+          details: noDetails,
+          media: [
+            { documentId: "d2", unitId: null, kind: "PHOTO", caption: "Kitchen" },
+            { documentId: "d1", unitId: null, kind: "PHOTO", caption: "Front" },
+          ],
+        },
+      },
+    );
+    renderAt(fetchMock, "/x", <ListingEditor property={property} units={[unit("u1", "1A")]} canEdit />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Advert" }));
+    await userEvent.type(screen.getByLabelText("What to change"), "Mention parking");
+    await userEvent.click(await screen.findByRole("button", { name: "Write with the assistant" }));
+    expect(await screen.findByDisplayValue("A bright flat. Perfect for a young family.")).toBeInTheDocument();
+    expect(screen.getByText(/perfect for, young, family/)).toBeInTheDocument();
+    expect(sent(fetchMock, "POST", "/v1/assistant/write-advert")).toEqual({ propertyId: "p1", unitId: "u1", instructions: "Mention parking" });
+
+    // The cover moves first; only the empty caption is filled; the manager still saves
+    await userEvent.click(await screen.findByRole("button", { name: "Suggest a cover and captions" }));
+    expect(await screen.findByText(/Cover suggested: The kitchen is bright./)).toBeInTheDocument();
+    expect(screen.getByLabelText("Caption 1")).toHaveValue("Kitchen");
+    expect(screen.getByLabelText("Caption 2")).toHaveValue("Front");
+    await userEvent.click(screen.getByRole("button", { name: "Save gallery" }));
+    await waitFor(() =>
+      expect(sent(fetchMock, "PUT", "/v1/properties/p1/listing/media")).toEqual({
+        items: [
+          { documentId: "d2", unitId: null, kind: "PHOTO", caption: "Kitchen" },
+          { documentId: "d1", unitId: null, kind: "PHOTO", caption: "Front" },
+        ],
+      }),
+    );
+  });
+
   it("keeps a house's advert when its type changes", async () => {
     const house = unit("u1", "Main", { listed: true, availableFrom: "2027-03-01", description: "Sunny" });
     const fetchMock = api(
