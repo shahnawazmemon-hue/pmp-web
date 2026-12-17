@@ -8,3 +8,7 @@
 .approval .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .approval-line { margin: -0.25rem 0 1rem; }
 @media (max-width: 640px) { .approval .actions .button { flex: 1 1 100%; } }
+.approval .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0 0 0.75rem; }
+.approval .facts dt { color: var(--muted); }
+.approval .facts dd { margin: 0; font-weight: 500; }
+@media (max-width: 640px) { .approval .facts { grid-template-columns: 1fr; gap: 0.15rem; } .approval .facts dd { margin-bottom: 0.5rem; } }
