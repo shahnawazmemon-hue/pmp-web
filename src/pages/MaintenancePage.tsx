@@ -11,8 +11,10 @@ interface Tab {
   text: string;
 }
 
+const NEEDS_APPROVAL: Tab = { status: "OPEN", approval: "PENDING", text: "Needs approval" };
+
 const TABS: Tab[] = [
-  { status: "OPEN", approval: "PENDING", text: "Needs approval" },
+  NEEDS_APPROVAL,
   { status: "OPEN", approval: "APPROVED", text: "Waiting for a vendor" },
   { status: "ASSIGNED", text: "With a vendor" },
   { status: "COMPLETED", text: "Done" },
@@ -20,7 +22,7 @@ const TABS: Tab[] = [
 ];
 
 export function MaintenancePage() {
-  const [tab, setTab] = useState<Tab>(TABS[0]);
+  const [tab, setTab] = useState<Tab>(NEEDS_APPROVAL);
   const requests = useServiceRequests(tab.status, undefined, tab.approval);
   const places = usePropertyNames();
   const now = Date.now();
