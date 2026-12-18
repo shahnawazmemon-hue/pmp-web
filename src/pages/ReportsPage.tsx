@@ -5,6 +5,7 @@ import { useDelinquency, useIncomeStatement, useOwnerStatement, useRentRoll } fr
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge, saveFile } from "../components/ui";
 import { date, firstOfYear, money, moneyByCurrency, today } from "../lib/format";
+import { OwnerLetterPanel } from "./OwnerLetterPanel";
 
 type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement";
 
@@ -16,7 +17,7 @@ const TITLES: Record<Report, string> = {
 };
 
 export function ReportsPage() {
-  const { isStaff } = useOrg();
+  const { isStaff, canManage } = useOrg();
   const available: Report[] = isStaff
     ? ["rent-roll", "delinquency", "income-statement", "owner-statement"]
     : ["owner-statement"];
@@ -38,6 +39,7 @@ export function ReportsPage() {
       {report === "delinquency" && <DelinquencyReport />}
       {report === "income-statement" && <IncomeReport />}
       {report === "owner-statement" && <OwnerReport />}
+      {report === "owner-statement" && canManage && <OwnerLetterPanel currency="USD" />}
     </>
   );
 }
