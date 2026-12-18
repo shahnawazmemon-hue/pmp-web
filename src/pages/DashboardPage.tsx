@@ -3,6 +3,7 @@ import { useBills, useDelinquency, useIncomeStatement, useRentRoll } from "../ap
 import { ErrorBox, Loading, PageHeader, Stat, StatusBadge, Empty } from "../components/ui";
 import { date, firstOfMonth, money, moneyByCurrency, today } from "../lib/format";
 import { AskPortfolio } from "./AskPortfolio";
+import { WarningsPanel } from "./WarningsPanel";
 
 export function DashboardPage() {
   const roll = useRentRoll();
@@ -14,6 +15,7 @@ export function DashboardPage() {
     <>
       <PageHeader title="Dashboard" subtitle={`Today, ${date(today())}`} />
       <AskPortfolio />
+      <WarningsPanel />
       <section className="stats">
         <Stat
           label="Occupancy"
