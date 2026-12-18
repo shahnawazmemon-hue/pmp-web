@@ -403,3 +403,11 @@ tr.muted td { color: var(--muted); }
 /* An application checked against its listing */
 .applicant-summary { margin-top: 0.5rem; }
 .applicant-summary .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }
+
+/* Move-in and move-out inspections */
+.inspections { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+.inspection h3 { margin: 0; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+.thumb { margin: 0; width: 7rem; }
+.thumb img, .thumb-placeholder { width: 7rem; height: 5rem; object-fit: cover; border-radius: 6px; background: var(--bg); display: block; }
+.comparison { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
