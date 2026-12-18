@@ -12,7 +12,8 @@ export function FillFromLease({
   wait,
 }: {
   propertyId: string;
-  onDraft: (draft: LeaseDraft) => void;
+  /** The draft, and the file it was read from (to keep with the lease once it is saved). */
+  onDraft: (draft: LeaseDraft, file: File) => void;
   wait?: number;
 }) {
   const assistant = useAssistant();
@@ -37,7 +38,7 @@ export function FillFromLease({
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file) read.mutate(file, { onSuccess: ({ draft }) => onDraft(draft) });
+            if (file) read.mutate(file, { onSuccess: ({ draft }) => onDraft(draft, file) });
           }}
         />
         <button type="button" className="button" disabled={read.isPending} onClick={() => input.current?.click()}>

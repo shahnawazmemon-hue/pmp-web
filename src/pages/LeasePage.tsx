@@ -5,6 +5,7 @@ import { useCharges, useLease, useLeaseBalance, usePayments } from "../api/queri
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, dateTime, label, money } from "../lib/format";
 import { NoticesPanel } from "./Notices";
+import { SignedLeasePanel } from "./SignedLease";
 
 export function LeasePage() {
   const { leaseId = "" } = useParams();
@@ -150,6 +151,8 @@ export function LeasePage() {
           </table>
         )}
       </section>
+
+      <SignedLeasePanel leaseId={leaseId} parties={l.parties} canManage={canManage} />
 
       {canManage && <NoticesPanel target={{ leaseId }} canSend={l.status !== "ENDED"} />}
     </>

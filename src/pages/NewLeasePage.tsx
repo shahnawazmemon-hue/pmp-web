@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import type { LeaseDraft } from "../api/assistant";
+import { attachFile, type LeaseDraft } from "../api/assistant";
+import { useApi } from "../api/ApiProvider";
 import { useCreateLease, useMembers, useProperties } from "../api/edits";
 import { useOccupancy } from "../api/queries";
 import type { PartyRole } from "../api/types";
@@ -42,11 +43,15 @@ export function NewLeasePage() {
   const [dueDay, setDueDay] = useState(1);
   const [parties, setParties] = useState<PartyDraft[]>([{ subject: "", email: null, role: "PRIMARY" }]);
   const [unmatched, setUnmatched] = useState<string[]>([]);
+  // The signed lease the form was filled from: kept with the lease once it is saved
+  const [signed, setSigned] = useState<File | null>(null);
+  const api = useApi();
   const occupancy = useOccupancy(propertyId);
   const members = useMembers();
 
   /** The assistant's reading into the form; tenants are matched to people in the organization by email. */
-  function apply(draft: LeaseDraft) {
+  function apply(draft: LeaseDraft, file: File) {
+    setSigned(file);
     if (draft.startDate || draft.endDate) setTerm([draft.startDate ?? start, draft.endDate ?? end]);
     if (draft.monthlyRent) setRent(draft.monthlyRent.amount.toFixed(2));
     if (draft.securityDeposit) setDeposit(draft.securityDeposit.amount.toFixed(2));
@@ -100,7 +105,13 @@ export function NewLeasePage() {
               dueDay,
               parties: chosen.map((p) => ({ subject: p.subject, email: p.email, role: p.role })),
             },
-            { onSuccess: (lease) => navigate(`/leases/${lease.id}`) },
+            {
+              onSuccess: async (lease) => {
+                // Best effort: the lease is saved either way, and the file can be added on its page
+                if (signed) await attachFile(api, "LEASE", lease.id, "LEASE_AGREEMENT", signed).catch(() => undefined);
+                navigate(`/leases/${lease.id}`);
+              },
+            },
           );
         }}
       >
