@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useBills, useDelinquency, useIncomeStatement, useRentRoll } from "../api/queries";
 import { ErrorBox, Loading, PageHeader, Stat, StatusBadge, Empty } from "../components/ui";
 import { date, firstOfMonth, money, moneyByCurrency, today } from "../lib/format";
+import { AskPortfolio } from "./AskPortfolio";
 
 export function DashboardPage() {
   const roll = useRentRoll();
@@ -12,6 +13,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" subtitle={`Today, ${date(today())}`} />
+      <AskPortfolio />
       <section className="stats">
         <Stat
           label="Occupancy"
