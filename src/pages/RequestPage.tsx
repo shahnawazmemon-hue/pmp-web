@@ -116,7 +116,7 @@ export function RequestPage() {
   );
 }
 
-function AssignVendor({ requestId }: { requestId: string }) {
+export function AssignVendor({ requestId }: { requestId: string }) {
   const matches = useVendorMatches(requestId, true);
   const assign = useAssign(requestId);
   const [quote, setQuote] = useState("");
@@ -125,7 +125,8 @@ function AssignVendor({ requestId }: { requestId: string }) {
     <section className="panel">
       <h2>Assign a vendor</h2>
       <p className="muted small">
-        Vendors with the right trade, valid licence and insurance, whose service area covers the property: nearest first.
+        Vendors with the right trade, valid licence and insurance, whose service area covers the property. Best fit first:
+        how they have done on this kind of job here, their rating, distance, and whether they know the property.
       </p>
       <div className="row">
         <label className="field">
@@ -140,9 +141,15 @@ function AssignVendor({ requestId }: { requestId: string }) {
       {matches.data && matches.data.length > 0 && (
         <table>
           <tbody>
-            {matches.data.map((m) => (
+            {matches.data.map((m, i) => (
               <tr key={m.vendor.id}>
-                <td>{m.vendor.name}</td>
+                <td>
+                  {m.vendor.name}
+                  {i === 0 && matches.data.length > 1 && <span className="badge good"> Best fit</span>}
+                  {m.reasons && m.reasons.length > 1 && (
+                    <div className="muted small">{m.reasons.filter((r) => !r.endsWith(" km away")).join(" · ")}</div>
+                  )}
+                </td>
                 <td className="muted">{m.distanceKm.toFixed(1)} km</td>
                 <td className="muted">
                   {m.vendor.rating !== null ? `${m.vendor.rating} ★ (${m.vendor.ratingCount})` : "No ratings yet"}
