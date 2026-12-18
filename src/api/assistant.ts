@@ -92,3 +92,28 @@ export function usePickCover(propertyId: string) {
   const api = useApi();
   return useMutation({ mutationFn: () => api.post<CoverPick>("/v1/assistant/pick-cover", { propertyId }) });
 }
+
+export type CostVerdict = "IN_LINE" | "ABOVE_ESTIMATE" | "ABOVE_LIMIT" | "ABOVE_QUOTE" | "NO_ESTIMATE" | "NO_INVOICE";
+export type WorkVerdict = "LOOKS_DONE" | "UNCLEAR" | "NOT_SHOWN" | "NO_PHOTOS";
+
+/** A finished job checked: the price by arithmetic, the work by comparing photos. Advice for the manager. */
+export interface JobCheck {
+  workOrderId: string;
+  cost: {
+    verdict: CostVerdict;
+    invoice?: Amount;
+    quote?: Amount;
+    estimateLow?: Amount;
+    estimateHigh?: Amount;
+    costLimit?: Amount;
+    overBy?: Amount;
+    note: string;
+  };
+  work: { verdict: WorkVerdict; findings: string[]; ask?: string; beforePhotos: number; afterPhotos: number; model?: string };
+  checkedAt: string;
+}
+
+export function useCheckJob(workOrderId: string) {
+  const api = useApi();
+  return useMutation({ mutationFn: () => api.post<JobCheck>(`/v1/assistant/check-job/${workOrderId}`) });
+}

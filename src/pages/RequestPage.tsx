@@ -9,6 +9,7 @@ import { AssessmentPanel } from "./AssessmentPanel";
 import { activeJob } from "../api/tracking";
 import { MessagesPanel, TimelinePanel, VisitPanel } from "./FollowPanels";
 import { JobRating, RequestPhotos } from "./RequestExtras";
+import { JobCheckPanel } from "./JobCheckPanel";
 
 export function RequestPage() {
   const { requestId = "" } = useParams();
@@ -107,6 +108,7 @@ export function RequestPage() {
 
       {canManage && r.status === "OPEN" && <AssignVendor requestId={r.id} />}
 
+      {canManage && job && <JobCheckPanel job={job} />}
       {job && <VisitPanel job={job} />}
       {isStaff && job && <MessagesPanel job={job} canDraft={canManage} />}
       <TimelinePanel requestId={r.id} />
