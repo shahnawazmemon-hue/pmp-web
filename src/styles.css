@@ -424,3 +424,6 @@ tr.muted td { color: var(--muted); }
 .letter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1.25rem; }
 .letter aside ul { padding-left: 1.1rem; margin: 0.25rem 0 0; }
 @media (max-width: 800px) { .letter { grid-template-columns: 1fr; } }
+
+/* Early warnings on the dashboard */
+.warnings { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }

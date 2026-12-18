@@ -191,3 +191,26 @@ export function useSendOwnerLetter() {
       api.post<{ sent: boolean }>("/v1/reports/owner-letter/send", letter),
   });
 }
+
+export interface Warning {
+  kind: "REPEAT_REPAIR" | "LATE_RENT" | "FAILED_PAYMENTS" | "RENEWAL";
+  severity: "HIGH" | "MEDIUM";
+  title: string;
+  detail: string;
+  link: string;
+  requestIds: string[];
+}
+
+/** Things worth a look before they become problems; plain rules, no assistant needed. */
+export function useWarnings() {
+  const api = useApi();
+  return useQuery({ queryKey: useKey("warnings"), queryFn: () => api.get<Warning[]>("/v1/reports/warnings"), staleTime: 5 * 60_000 });
+}
+
+export function useExplainRepeat() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (requestIds: string[]) =>
+      api.post<{ sameProblem: boolean; note: string; model: string }>("/v1/reports/warnings/explain", { requestIds }),
+  });
+}
