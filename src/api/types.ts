@@ -430,6 +430,10 @@ export interface Vendor {
 export interface VendorMatch {
   vendor: Vendor;
   distanceKm: number;
+  /** Best fit first: 0 to 1, from their record here, rating, distance and knowing the property */
+  score?: number;
+  /** Why, in plain words ("took 9 of 10 offers", "has worked at this property before") */
+  reasons?: string[];
 }
 
 // ---- what the create and edit screens send ----
