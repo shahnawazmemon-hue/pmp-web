@@ -20,6 +20,8 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
+  # docker/build-push-action keeps a build record as an artifact on every build; nobody reads them
+  DOCKER_BUILD_RECORD_UPLOAD: false
 
 jobs:
   build:
