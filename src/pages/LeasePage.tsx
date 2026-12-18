@@ -6,6 +6,7 @@ import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../comp
 import { date, dateTime, label, money } from "../lib/format";
 import { NoticesPanel } from "./Notices";
 import { SignedLeasePanel } from "./SignedLease";
+import { InspectionsPanel } from "./Inspections";
 
 export function LeasePage() {
   const { leaseId = "" } = useParams();
@@ -153,6 +154,8 @@ export function LeasePage() {
       </section>
 
       <SignedLeasePanel leaseId={leaseId} parties={l.parties} canManage={canManage} />
+
+      {l.status !== "DRAFT" && <InspectionsPanel leaseId={leaseId} canManage={canManage} />}
 
       {canManage && <NoticesPanel target={{ leaseId }} canSend={l.status !== "ENDED"} />}
     </>
