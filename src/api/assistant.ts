@@ -214,3 +214,22 @@ export function useExplainRepeat() {
       api.post<{ sameProblem: boolean; note: string; model: string }>("/v1/reports/warnings/explain", { requestIds }),
   });
 }
+
+export type PriceVerdict = "TYPICAL" | "ABOVE_TYPICAL" | "WELL_ABOVE" | "UNUSUALLY_LOW" | "NOT_ENOUGH_DATA";
+
+/** A bill set against what similar jobs were billed here; the verdict is arithmetic, the comment the assistant's. */
+export interface PriceCheck {
+  billId: string;
+  verdict: PriceVerdict;
+  note: string;
+  peers: number;
+  median?: number;
+  similar: { title: string; amount: number; invoicedOn?: string; sameProperty: boolean }[];
+  comment?: string;
+  ask?: string;
+}
+
+export function usePriceCheck(billId: string) {
+  const api = useApi();
+  return useMutation({ mutationFn: () => api.post<PriceCheck>(`/v1/bills/${billId}/price-check`) });
+}

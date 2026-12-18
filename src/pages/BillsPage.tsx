@@ -5,6 +5,8 @@ import type { Bill, BillStatus } from "../api/types";
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { date, label, money, today } from "../lib/format";
+import { usePriceCheck } from "../api/assistant";
+import { PriceCheckPanel } from "./PriceCheckPanel";
 
 const TABS: Array<{ status: BillStatus | undefined; text: string }> = [
   { status: "PENDING_APPROVAL", text: "To approve" },
@@ -68,7 +70,7 @@ export function BillsPage() {
   );
 }
 
-type Form = "reject" | "record" | null;
+type Form = "reject" | "record" | "price" | null;
 
 export function BillRow({ bill }: { bill: Bill }) {
   const { canManage } = useOrg();
@@ -77,6 +79,7 @@ export function BillRow({ bill }: { bill: Bill }) {
   const overdue = bill.status !== "PAID" && bill.status !== "REJECTED" && bill.dueDate < today();
 
   const run = (a: BillAction) => action.mutate({ billId: bill.id, action: a }, { onSuccess: () => setForm(null) });
+  const price = usePriceCheck(bill.id);
 
   return (
     <>
@@ -107,6 +110,18 @@ export function BillRow({ bill }: { bill: Bill }) {
                   Approve
                 </button>
               )}
+              {bill.status === "PENDING_APPROVAL" && bill.requestId && (
+                <button
+                  className="button small"
+                  disabled={price.isPending}
+                  onClick={() => {
+                    setForm("price");
+                    if (!price.data) price.mutate();
+                  }}
+                >
+                  {price.isPending ? "Checking…" : "Check the price"}
+                </button>
+              )}
               {bill.status === "APPROVED" && (
                 <>
                   <button className="button small primary" disabled={action.isPending} onClick={() => run({ kind: "pay" })}>
@@ -131,10 +146,12 @@ export function BillRow({ bill }: { bill: Bill }) {
           )}
         </td>
       </tr>
-      {(form || action.isError) && (
+      {(form || action.isError || price.isError) && (
         <tr className="subrow">
           <td colSpan={7}>
             {action.isError && <ErrorBox error={action.error} />}
+            {price.isError && <ErrorBox error={price.error} />}
+            {form === "price" && price.data && <PriceCheckPanel check={price.data} currency={bill.amount.currency} />}
             {form === "reject" && <RejectForm busy={action.isPending} onSubmit={(reason) => run({ kind: "reject", reason })} />}
             {form === "record" && (
               <RecordPaymentForm
