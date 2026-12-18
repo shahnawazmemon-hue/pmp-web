@@ -45,6 +45,7 @@ describe("ProvidersPage", () => {
       const url = String(input);
       if (url.endsWith("/v1/marketplace/admin")) return json(200, { admin: true });
       if (init?.method === "POST") return json(200, { ...waiting, status: "VERIFIED" });
+      if (url.includes("/certificates")) return json(200, []);
       if (url.includes("/v1/marketplace/providers")) return json(200, [waiting]);
       return json(404, { status: 404 });
     });
@@ -57,11 +58,42 @@ describe("ProvidersPage", () => {
     await waitFor(() => expect(posted(fetchMock, "/v1/marketplace/providers/p1/verify")).toEqual({ note: "Licence checked" }));
   });
 
+  it("has a certificate read and compared with the provider's details", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/v1/marketplace/admin")) return json(200, { admin: true });
+      if (url.endsWith("/v1/assistant")) return json(200, { enabled: true, model: "test" });
+      if (init?.method === "POST" && url.includes("/v1/assistant/check-certificate/p1/d1"))
+        return json(200, {
+          providerId: "p1", documentId: "d1", kind: "LICENSE", expiresOn: "2026-06-30", expired: true,
+          fields: [
+            { label: "Name", stated: "Northern Pipes", read: "NORTHERN PIPES LLC", result: "MATCH" },
+            { label: "Licence number", stated: "AK-PL-1234", read: "AK-PL-1243", result: "DIFFERENT" },
+          ],
+          notes: ["The certificate expired on 2026-06-30."],
+        });
+      if (url.endsWith("/certificates"))
+        return json(200, [{ documentId: "d1", kind: "LICENSE", fileName: "licence.pdf", contentType: "application/pdf",
+          status: "AVAILABLE", addedAt: "2026-12-17T10:00:00Z" }]);
+      if (url.includes("/v1/marketplace/providers")) return json(200, [waiting]);
+      return json(404, { status: 404 });
+    });
+    renderPage(fetchMock);
+    await userEvent.click(await screen.findByRole("button", { name: "Review" }));
+    expect(await screen.findByText(/licence\.pdf/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Check against the details" }));
+    expect(await screen.findByText("AK-PL-1243")).toBeInTheDocument();
+    expect(screen.getByText("Different")).toBeInTheDocument();
+    expect(screen.getByText("Matches")).toBeInTheDocument();
+    expect(screen.getByText("The certificate expired on 2026-06-30.")).toBeInTheDocument();
+  });
+
   it("turns a provider down only with a reason", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.endsWith("/v1/marketplace/admin")) return json(200, { admin: true });
       if (init?.method === "POST") return json(200, { ...waiting, status: "REJECTED" });
+      if (url.includes("/certificates")) return json(200, []);
       if (url.includes("/v1/marketplace/providers")) return json(200, [waiting]);
       return json(404, { status: 404 });
     });

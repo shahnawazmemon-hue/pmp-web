@@ -3,6 +3,7 @@ import { useMarketplaceAdmin, useProviders, useReview } from "../api/marketplace
 import type { Provider, ProviderStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { date, dateTime, label, today } from "../lib/format";
+import { CertificatesPanel } from "./CertificatesPanel";
 import "./approval.css";
 
 const TABS: Array<{ status: ProviderStatus; text: string }> = [
@@ -144,6 +145,7 @@ export function ProviderReview({ provider: p, onDone }: { provider: Provider; on
           </>
         )}
       </dl>
+      <CertificatesPanel providerId={p.id} />
       <p className="muted small">
         Check the licence with the issuing board and the insurance with the insurer before you verify.
       </p>
