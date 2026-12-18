@@ -4,6 +4,7 @@ import type { Provider, ProviderStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { date, dateTime, label, today } from "../lib/format";
 import { CertificatesPanel } from "./CertificatesPanel";
+import { FeesPanel } from "./FeesPanel";
 import "./approval.css";
 
 const TABS: Array<{ status: ProviderStatus; text: string }> = [
@@ -94,6 +95,7 @@ export function ProvidersPage() {
       {open && providers.data?.find((p) => p.id === open) && (
         <ProviderReview key={open} provider={providers.data.find((p) => p.id === open)!} onDone={() => setOpen(null)} />
       )}
+      <FeesPanel />
     </>
   );
 }

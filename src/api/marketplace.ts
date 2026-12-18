@@ -90,3 +90,21 @@ export function useCheckCertificate(providerId: string) {
       api.post<CertificateCheck>(`/v1/assistant/check-certificate/${providerId}/${documentId}`),
   });
 }
+
+/** The platform's fees on marketplace payouts paid in a period, per currency. */
+export interface FeeTotal {
+  currency: string;
+  payouts: number;
+  paid: number;
+  fees: number;
+}
+
+/** {@code from} inclusive, {@code to} exclusive, as YYYY-MM-DD (UTC days). Reviewers only. */
+export function useMarketplaceFees(from: string, to: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["marketplace", "fees", from, to],
+    queryFn: () => api.get<FeeTotal[]>(`/v1/marketplace/fees?from=${from}&to=${to}`),
+    enabled,
+  });
+}

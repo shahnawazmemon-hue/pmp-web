@@ -45,6 +45,7 @@ describe("ProvidersPage", () => {
       const url = String(input);
       if (url.endsWith("/v1/marketplace/admin")) return json(200, { admin: true });
       if (init?.method === "POST") return json(200, { ...waiting, status: "VERIFIED" });
+      if (url.includes("/v1/marketplace/fees")) return json(200, []);
       if (url.includes("/certificates")) return json(200, []);
       if (url.includes("/v1/marketplace/providers")) return json(200, [waiting]);
       return json(404, { status: 404 });
@@ -72,6 +73,7 @@ describe("ProvidersPage", () => {
           ],
           notes: ["The certificate expired on 2026-06-30."],
         });
+      if (url.includes("/v1/marketplace/fees")) return json(200, []);
       if (url.endsWith("/certificates"))
         return json(200, [{ documentId: "d1", kind: "LICENSE", fileName: "licence.pdf", contentType: "application/pdf",
           status: "AVAILABLE", addedAt: "2026-12-17T10:00:00Z" }]);
@@ -93,6 +95,7 @@ describe("ProvidersPage", () => {
       const url = String(input);
       if (url.endsWith("/v1/marketplace/admin")) return json(200, { admin: true });
       if (init?.method === "POST") return json(200, { ...waiting, status: "REJECTED" });
+      if (url.includes("/v1/marketplace/fees")) return json(200, []);
       if (url.includes("/certificates")) return json(200, []);
       if (url.includes("/v1/marketplace/providers")) return json(200, [waiting]);
       return json(404, { status: 404 });
