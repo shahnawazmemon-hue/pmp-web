@@ -4,7 +4,7 @@ import { useApi } from "../api/ApiProvider";
 import type { Membership, Role } from "../api/types";
 import { readSetting, writeSetting } from "../lib/storage";
 import { ErrorBox, Loading } from "../components/ui";
-import { Welcome } from "./Welcome";
+import { NoOrganizationHome } from "./NoOrganizationHome";
 
 const STORAGE_KEY = "pmp.org";
 
@@ -71,7 +71,7 @@ export function OrgProvider({ onChange, children }: { onChange: (orgId: string) 
   if (memberships.isError) return <ErrorBox error={memberships.error} />;
   if (!value) {
     return (
-      <Welcome
+      <NoOrganizationHome
         onCreated={(orgId) => {
           writeSetting(STORAGE_KEY, orgId);
           setChosen(orgId);

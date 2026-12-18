@@ -1,11 +1,12 @@
 import { Link } from "react-router";
 import { useBills, useDelinquency, useIncomeStatement, useRentRoll } from "../api/queries";
-import { ErrorBox, Loading, PageHeader, Stat, StatusBadge, Empty } from "../components/ui";
+import { ErrorBox, Loading, Stat, StatusBadge, Empty } from "../components/ui";
 import { date, firstOfMonth, money, moneyByCurrency, today } from "../lib/format";
 import { AskPortfolio } from "./AskPortfolio";
 import { WarningsPanel } from "./WarningsPanel";
 
-export function DashboardPage() {
+/** The organization at a glance, for staff: the first section of their home page. */
+export function StaffDashboard() {
   const roll = useRentRoll();
   const late = useDelinquency();
   const bills = useBills("PENDING_APPROVAL");
@@ -13,7 +14,6 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" subtitle={`Today, ${date(today())}`} />
       <AskPortfolio />
       <WarningsPanel />
       <section className="stats">

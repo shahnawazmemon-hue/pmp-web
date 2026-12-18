@@ -9,7 +9,7 @@ import { AuthGate, currentPath, onSigninCallback } from "./auth/AuthGate";
 import type { AppConfig } from "./config";
 import { Layout } from "./components/Layout";
 import { OrgProvider, useOrg } from "./org/OrgProvider";
-import { DashboardPage } from "./pages/DashboardPage";
+import { HomePage } from "./pages/HomePage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { PropertyPage } from "./pages/PropertyPage";
 import { LeasePage } from "./pages/LeasePage";
@@ -114,7 +114,7 @@ function Routes() {
           path: "/",
           element: <Layout />,
           children: [
-            { index: true, element: isStaff ? <DashboardPage /> : <Navigate to="/reports" replace /> },
+            { index: true, element: <HomePage /> },
             { path: "portfolio", element: <PortfolioPage /> },
             { path: "properties/new", element: <NewPropertyPage /> },
             { path: "properties/:propertyId", element: <PropertyPage /> },

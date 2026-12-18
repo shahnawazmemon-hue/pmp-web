@@ -22,7 +22,7 @@ const NEW_ORG = "__new";
 
 /** The menu, in the groups people think in. */
 const GROUPS: { title?: string; items: Item[] }[] = [
-  { items: [{ to: "/", name: "Overview", icon: "overview", end: true, staff: true }, { to: "/inbox", name: "Inbox", icon: "inbox" }] },
+  { items: [{ to: "/", name: "Home", icon: "overview", end: true }, { to: "/inbox", name: "Inbox", icon: "inbox" }] },
   { title: "Portfolio", items: [{ to: "/portfolio", name: "Properties", icon: "properties", staff: true }] },
   {
     title: "Operations",
@@ -51,7 +51,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
 
 /** Where a page sits, for the path in the top bar: the first part of its address. */
 const PLACES: Record<string, [string, string]> = {
-  "": ["", "Overview"],
+  "": ["", "Home"],
   inbox: ["", "Inbox"],
   portfolio: ["Portfolio", "Properties"],
   properties: ["Portfolio", "Properties"],
@@ -179,7 +179,7 @@ export function Layout() {
         <nav className="bottom-nav" aria-label="Sections">
           <NavLink to="/" end>
             <Icon name="overview" size={22} />
-            Overview
+            Home
           </NavLink>
           <NavLink to="/portfolio">
             <Icon name="properties" size={22} />
