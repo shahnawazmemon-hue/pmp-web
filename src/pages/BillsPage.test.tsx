@@ -87,6 +87,26 @@ describe("a bill awaiting approval", () => {
     expect(JSON.parse(init.body as string)).toEqual({ reason: "Duplicate invoice" });
   });
 
+  it("is set against similar bills on request, without approving it", async () => {
+    const fetchMock = renderRow(
+      "MANAGER",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({
+          billId: "b1", verdict: "WELL_ABOVE", peers: 6, median: 180,
+          note: "Well above what similar plumbing jobs here were billed 150.00 to 210.00 USD (median 180.00, 6 jobs).",
+          similar: [{ title: "Leaking trap", amount: 160, invoicedOn: "2027-01-10", sameProperty: true }],
+          comment: "The earlier jobs were small reseals; this one replaced the trap.", ask: "Could you list the parts used?",
+        }), { headers: { "content-type": "application/json" } }),
+      ),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Check the price" }));
+    expect(await screen.findByText("Well above the usual")).toBeInTheDocument();
+    expect(screen.getByText(/this one replaced the trap/)).toBeInTheDocument();
+    expect(screen.getByText(/Could you list the parts used/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith("/v1/bills/b1/price-check", expect.objectContaining({ method: "POST" }));
+    expect(fetchMock).not.toHaveBeenCalledWith("/v1/bills/b1/approve", expect.anything());
+  });
+
   it("shows staff no buttons", () => {
     renderRow("STAFF");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
