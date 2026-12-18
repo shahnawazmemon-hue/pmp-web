@@ -3,7 +3,7 @@
 # deploy/ship.sh deploy on a Mac when GitHub Actions is not available.
 
 image:
-  digest: "sha256:2c2369e7a7fc1913b01f6d7c48728d61f1702d289e237f6ff0b89111e732e8b9"
+  digest: "sha256:d110901e981f1b0acf774438a4bd7b0d47740c3191c9fada38213b80ce2406d8"
 config:
   # HTTPS with the LAN's private CA (pmp-backend: deploy/lan/tls.sh); browsers sign in only on secure pages
   PMP_OIDC_AUTHORITY: https://192.168.68.71:8443/realms/pmp
