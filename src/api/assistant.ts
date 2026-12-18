@@ -35,14 +35,20 @@ export function useAssistant() {
 }
 
 /** Uploads the file where it belongs, waits for the malware scan, and returns it once it can be read. */
-async function uploadAndWait(api: ApiClient, ownerType: DocumentOwner, ownerId: string, kind: DocumentKind, file: File,
-                             wait = 1500, tries = 40): Promise<DocumentView> {
+/** Sends a file to storage and has it checked; it can be read once its scan is done. */
+export async function attachFile(api: ApiClient, ownerType: DocumentOwner, ownerId: string, kind: DocumentKind,
+                                 file: File): Promise<DocumentView> {
   const ticket = await api.post<UploadTicket>("/v1/documents/uploads", {
     ownerType, ownerId, kind, fileName: file.name, contentType: file.type || "application/octet-stream", sizeBytes: file.size,
   });
   const put = await fetch(ticket.uploadUrl, { method: "PUT", headers: ticket.headers, body: file });
   if (!put.ok) throw new ApiError(put.status, `The upload of ${file.name} failed (${put.status})`);
-  let doc = await api.post<DocumentView>(`/v1/documents/${ticket.documentId}/complete`);
+  return api.post<DocumentView>(`/v1/documents/${ticket.documentId}/complete`);
+}
+
+async function uploadAndWait(api: ApiClient, ownerType: DocumentOwner, ownerId: string, kind: DocumentKind, file: File,
+                             wait = 1500, tries = 40): Promise<DocumentView> {
+  let doc = await attachFile(api, ownerType, ownerId, kind, file);
   for (let i = 0; doc.status === "PROCESSING" && i < tries; i++) {
     await new Promise((r) => setTimeout(r, wait));
     const all = await api.get<DocumentView[]>("/v1/documents", { ownerType, ownerId });

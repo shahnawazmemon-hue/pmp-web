@@ -55,7 +55,7 @@ describe("FillFromLease", () => {
     const file = new File(["%PDF-1.7"], "lease.pdf", { type: "application/pdf" });
     await userEvent.upload(await screen.findByLabelText("Signed lease file"), file);
 
-    await waitFor(() => expect(onDraft).toHaveBeenCalledWith(draft));
+    await waitFor(() => expect(onDraft).toHaveBeenCalledWith(draft, file));
     expect(await screen.findByRole("status")).toHaveTextContent("Filled from lease.pdf");
     expect(screen.getByText("Page 3 is missing")).toBeInTheDocument();
     expect(screen.getByText(/No smoking · One cat allowed/)).toBeInTheDocument();
