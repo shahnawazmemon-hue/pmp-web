@@ -100,17 +100,29 @@ publish() {
 promote() {
   local digest="$1"
   say "Point the LAN cluster at the new image"
-  sed -i '' -E "s|^(  digest: ).*|\1\"$digest\"|" "$VALUES"
-  grep -q "$digest" "$VALUES" || fail "could not write the digest into $VALUES"
-  git add "$VALUES"
-  # [skip ci]: no workflow run for this commit (and none can run while the minutes are used up)
-  git commit -q -m "Deploy $digest to the LAN cluster [skip ci]" -m "Built and tested on $(hostname -s) by deploy/ship.sh."
   for attempt in 1 2 3; do
-    git pull -q --rebase origin main && git push -q origin HEAD:main && {
+    git fetch -q origin main
+    # CI deploys main by itself too (job "promote"). If it already deployed this source, or a newer
+    # one, there is nothing to add: keep its image rather than fight over the same line.
+    if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]] && git merge-base --is-ancestor "$SHA" origin/main \
+        && git log -1 --format=%s origin/main | grep -q '^Deploy sha256:'; then
+      git reset -q --hard origin/main
+      echo "✓ CI already deployed main ($(grep -o 'sha256:[0-9a-f]*' "$VALUES")); keeping its image"
+      return
+    fi
+    git reset -q --hard origin/main
+    sed -i '' -E "s|^(  digest: ).*|\1\"$digest\"|" "$VALUES"
+    grep -q "$digest" "$VALUES" || fail "could not write the digest into $VALUES"
+    git add "$VALUES"
+    # [skip ci]: no workflow run for this commit
+    git commit -q -m "Deploy $digest to the LAN cluster [skip ci]" -m "Built and tested on $(hostname -s) by deploy/ship.sh."
+    if git push -q origin HEAD:main; then
       echo "✓ pushed; Argo CD starts the canary release within about 3 minutes"
       echo "  watch: kubectl -n pmp rollout status deploy/pmp-web   (or the Argo CD page)"
       return
-    }
+    fi
+    # Someone pushed in between: start again from what is on GitHub now
+    git reset -q --hard origin/main
     sleep 5
   done
   fail "could not push the deploy commit"
