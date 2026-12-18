@@ -399,3 +399,7 @@ tr.muted td { color: var(--muted); }
 .notices { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
 .notices summary { cursor: pointer; }
 .pre { white-space: pre-wrap; }
+
+/* An application checked against its listing */
+.applicant-summary { margin-top: 0.5rem; }
+.applicant-summary .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }

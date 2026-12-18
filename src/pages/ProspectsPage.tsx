@@ -13,6 +13,7 @@ import {
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { useOrg } from "../org/OrgProvider";
 import { date, dateTime, money } from "../lib/format";
+import { ApplicantSummaryPanel } from "./ApplicantSummaryPanel";
 
 /** People who found a home on the public site: tour requests and rental applications. */
 export function ProspectsPage({ tab }: { tab: "tours" | "applications" }) {
@@ -357,6 +358,7 @@ function ApplicationRow({
                 </>
               )}
             </dl>
+            {live && <ApplicantSummaryPanel applicationId={a.id} />}
           </td>
         </tr>
       )}
