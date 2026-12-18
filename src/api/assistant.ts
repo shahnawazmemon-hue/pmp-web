@@ -123,3 +123,19 @@ export function useCheckJob(workOrderId: string) {
   const api = useApi();
   return useMutation({ mutationFn: () => api.post<JobCheck>(`/v1/assistant/check-job/${workOrderId}`) });
 }
+
+/** An application checked against the listing, and summed up by the assistant when there is one. The manager decides. */
+export interface ApplicantSummary {
+  applicationId: string;
+  checks: { topic: string; verdict: "OK" | "CHECK" | "MISSING"; text: string }[];
+  summary?: string;
+  verify: string[];
+  questions: string[];
+  note?: string;
+  model?: string;
+}
+
+export function useApplicantSummary(applicationId: string) {
+  const api = useApi();
+  return useMutation({ mutationFn: () => api.post<ApplicantSummary>(`/v1/applications/${applicationId}/summary`) });
+}

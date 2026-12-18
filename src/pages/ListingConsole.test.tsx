@@ -227,6 +227,33 @@ describe("ProspectsPage", () => {
     await waitFor(() => expect(sent(fetchMock, "PUT", "/v1/applications/a1")).toEqual({ status: "APPROVED" }));
   });
 
+  it("checks an application against the listing and sums it up", async () => {
+    const fetchMock = api(
+      { "/v1/applications": [application] },
+      {
+        "POST /v1/applications/a1/summary": {
+          applicationId: "a1",
+          checks: [
+            { topic: "Income", verdict: "OK", text: "Monthly income is 3.5× the rent." },
+            { topic: "Pets", verdict: "CHECK", text: "Has pets (\"One cat\"); the home allows none." },
+          ],
+          summary: "Works at Acme and wants to move in on 1 March.",
+          verify: ["Income with pay slips"],
+          questions: ["When could you sign?"],
+          model: "qwen",
+        },
+      },
+    );
+    renderAt(fetchMock, "/applications?open=a1", <ProspectsPage tab="applications" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Check this application" }));
+    expect(await screen.findByText("Monthly income is 3.5× the rent.")).toBeInTheDocument();
+    expect(screen.getByText(/the home allows none/)).toBeInTheDocument();
+    expect(screen.getByText("Works at Acme and wants to move in on 1 March.")).toBeInTheDocument();
+    expect(screen.getByText("When could you sign?")).toBeInTheDocument();
+    // Advice only: the application is untouched until the manager decides
+    expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith("/v1/applications/a1") && i?.method === "PUT")).toBe(false);
+  });
+
   it("shows staff the applications without the decision buttons", async () => {
     renderAt(api({ "/v1/applications": [application] }), "/applications", <ProspectsPage tab="applications" />, "STAFF");
     expect(await screen.findByText("Ana Lima")).toBeInTheDocument();
