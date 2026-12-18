@@ -419,3 +419,8 @@ tr.muted td { color: var(--muted); }
 .figures dt { font-size: 0.8rem; color: var(--muted); }
 .figures dd { margin: 0; font-weight: 600; }
 .table-scroll { overflow-x: auto; }
+
+/* An owner's monthly letter beside what it was written from */
+.letter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1.25rem; }
+.letter aside ul { padding-left: 1.1rem; margin: 0.25rem 0 0; }
+@media (max-width: 800px) { .letter { grid-template-columns: 1fr; } }

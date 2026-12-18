@@ -156,3 +156,38 @@ export function useAskPortfolio() {
   const api = useApi();
   return useMutation({ mutationFn: (question: string) => api.post<PortfolioAnswer>("/v1/reports/ask", { question }) });
 }
+
+export interface OwnerSummary {
+  subject: string;
+  properties: { propertyId: string; address: string; share: number }[];
+}
+
+/** A monthly letter to an owner; `facts` are what it was written from, to check it against. */
+export interface OwnerLetter {
+  owner: string;
+  month: string;
+  title: string;
+  body: string;
+  facts: string[];
+  model: string;
+}
+
+export function useOwners(enabled: boolean) {
+  const api = useApi();
+  return useQuery({ queryKey: useKey("owners"), queryFn: () => api.get<OwnerSummary[]>("/v1/reports/owners"), enabled });
+}
+
+export function useDraftOwnerLetter() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (ask: { owner: string; month: string; currency: string }) => api.post<OwnerLetter>("/v1/reports/owner-letter", ask),
+  });
+}
+
+export function useSendOwnerLetter() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (letter: { owner: string; month: string; title: string; body: string }) =>
+      api.post<{ sent: boolean }>("/v1/reports/owner-letter/send", letter),
+  });
+}
