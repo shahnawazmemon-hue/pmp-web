@@ -427,3 +427,9 @@ tr.muted td { color: var(--muted); }
 
 /* Early warnings on the dashboard */
 .warnings { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+
+/* Home page: one section per way the person uses the platform */
+.plain { list-style: none; padding: 0; margin: 0; }
+.home-title { font-size: 1.05rem; margin: 0.5rem 0 0.75rem; }
+.home-section + .home-section { border-top: 1px solid var(--line); padding-top: 1rem; }
+.home-alone { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
