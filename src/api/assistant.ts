@@ -139,3 +139,20 @@ export function useApplicantSummary(applicationId: string) {
   const api = useApi();
   return useMutation({ mutationFn: () => api.post<ApplicantSummary>(`/v1/applications/${applicationId}/summary`) });
 }
+
+/** A question about the portfolio, answered from one report; `table` is what the answer rests on. */
+export interface PortfolioAnswer {
+  question: string;
+  source: "RENT_ROLL" | "DELINQUENCY" | "INCOME" | "REPAIRS" | "NONE";
+  period?: string;
+  answer: string;
+  figures: { label: string; value: string }[];
+  table?: { title: string; subtitle: string[]; headers: string[]; numeric: boolean[]; rows: string[][]; totals: string[][] };
+  rowsInReport: number;
+  model: string;
+}
+
+export function useAskPortfolio() {
+  const api = useApi();
+  return useMutation({ mutationFn: (question: string) => api.post<PortfolioAnswer>("/v1/reports/ask", { question }) });
+}
