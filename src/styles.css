@@ -440,3 +440,9 @@ tr.muted td { color: var(--muted); }
   position: absolute; inset: 0; display: grid; place-items: center;
   color: #fff; font-size: 1.4rem; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); pointer-events: none;
 }
+
+/* A tile that opens where its number comes from */
+.stat-link { display: block; color: inherit; text-decoration: none; position: relative; transition: border-color 0.15s, transform 0.15s; }
+.stat-link::after { content: "›"; position: absolute; top: 0.6rem; right: 0.9rem; color: var(--muted); font-size: 1.1rem; }
+.stat-link:hover { border-color: var(--accent); }
+.stat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

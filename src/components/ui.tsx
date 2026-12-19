@@ -1,5 +1,6 @@
 import { useContext, type ReactNode } from "react";
 import { AuthContext } from "react-oidc-context";
+import { Link } from "react-router";
 import { ApiError, RECENT_SIGN_IN, TWO_STEP } from "../api/client";
 import { currentPath } from "../auth/AuthGate";
 import { label } from "../lib/format";
@@ -85,13 +86,21 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${TONES[status] ?? "neutral"}`}>{label(status)}</span>;
 }
 
-export function Stat({ label: title, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
-  return (
-    <div className="stat">
+/** A number with its label; with {@code to}, the whole tile links to where the number comes from. */
+export function Stat({ label: title, value, hint, to }: { label: string; value: ReactNode; hint?: ReactNode; to?: string }) {
+  const body = (
+    <>
       <div className="stat-label">{title}</div>
       <div className="stat-value">{value}</div>
       {hint && <div className="stat-hint muted">{hint}</div>}
-    </div>
+    </>
+  );
+  if (to === undefined) return <div className="stat">{body}</div>;
+  // Outside the console's router (someone in no organization), a plain link
+  return to.startsWith("/homes") || to.startsWith("#") ? (
+    <a className="stat stat-link" href={to}>{body}</a>
+  ) : (
+    <Link className="stat stat-link" to={to}>{body}</Link>
   );
 }
 

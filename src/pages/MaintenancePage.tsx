@@ -1,28 +1,31 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { usePropertyNames, useServiceRequests } from "../api/queries";
 import type { Approval, RequestStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { dateTime, label } from "../lib/format";
 
 interface Tab {
+  /** In the address (?tab=), so the home page can link straight to it */
+  key: string;
   status: RequestStatus | undefined;
   approval?: Approval;
   text: string;
 }
 
-const NEEDS_APPROVAL: Tab = { status: "OPEN", approval: "PENDING", text: "Needs approval" };
+const NEEDS_APPROVAL: Tab = { key: "approval", status: "OPEN", approval: "PENDING", text: "Needs approval" };
 
 const TABS: Tab[] = [
   NEEDS_APPROVAL,
-  { status: "OPEN", approval: "APPROVED", text: "Waiting for a vendor" },
-  { status: "ASSIGNED", text: "With a vendor" },
-  { status: "COMPLETED", text: "Done" },
-  { status: undefined, text: "All" },
+  { key: "waiting", status: "OPEN", approval: "APPROVED", text: "Waiting for a vendor" },
+  { key: "assigned", status: "ASSIGNED", text: "With a vendor" },
+  { key: "done", status: "COMPLETED", text: "Done" },
+  { key: "all", status: undefined, text: "All" },
 ];
 
 export function MaintenancePage() {
-  const [tab, setTab] = useState<Tab>(NEEDS_APPROVAL);
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.key === params.get("tab")) ?? NEEDS_APPROVAL);
   const requests = useServiceRequests(tab.status, undefined, tab.approval);
   const places = usePropertyNames();
   const now = Date.now();

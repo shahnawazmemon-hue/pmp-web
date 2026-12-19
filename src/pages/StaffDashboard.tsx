@@ -15,7 +15,9 @@ export function StaffDashboard() {
   return (
     <>
       <AskPortfolio />
-      <WarningsPanel />
+      <div id="warnings">
+        <WarningsPanel />
+      </div>
       <section className="stats">
         <Stat
           label="Occupancy"

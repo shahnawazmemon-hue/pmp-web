@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useBillAction, useBills, type BillAction } from "../api/queries";
 import type { Bill, BillStatus } from "../api/types";
 import { useOrg } from "../org/OrgProvider";
@@ -18,7 +18,10 @@ const TABS: Array<{ status: BillStatus | undefined; text: string }> = [
 ];
 
 export function BillsPage() {
-  const [status, setStatus] = useState<BillStatus | undefined>("PENDING_APPROVAL");
+  const [params] = useSearchParams();
+  const asked = params.get("status");
+  const [status, setStatus] = useState<BillStatus | undefined>(() =>
+    asked === "ALL" ? undefined : (TABS.find((t) => t.status === asked)?.status ?? "PENDING_APPROVAL"));
   const bills = useBills(status);
 
   return (
