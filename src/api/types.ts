@@ -387,10 +387,13 @@ export interface DocumentView {
   uploadedBy: string;
   createdAt: IsoInstant;
   availableAt: IsoInstant | null;
-  /** A photo's size, upright; null for other files. */
+  /** A photo's or video's size, upright; null for other files. */
   width: number | null;
   height: number | null;
-  /** Copies made of a photo: "thumb" (480 px) and "display" (1600 px), without metadata. */
+  /**
+   * Copies made of it, without metadata. A photo (also HEIC, HEIF, WebP): "thumb" (480 px) and
+   * "display" (1600 px) JPEGs. A video: "thumb", a still from it, and "display", an MP4 every browser plays.
+   */
   renditions: string[];
 }
 
