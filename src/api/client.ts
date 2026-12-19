@@ -7,12 +7,15 @@ export class ApiError extends Error {
   readonly status: number;
   /** The API's stable error code (such as "bill.state"), when it sent one. */
   readonly code: string | undefined;
+  /** For a step-up answer: how to sign in again (acr_values, such as "mfa" for two steps). */
+  readonly acrValues: string | undefined;
 
-  constructor(status: number, message: string, code?: string) {
+  constructor(status: number, message: string, code?: string, acrValues?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.acrValues = acrValues;
   }
 }
 
@@ -103,7 +106,9 @@ export class ApiClient {
     // silent sign-in; the page offers to sign in again (see SignInAgain)
     if (response.status === 401 && isStepUp(response)) {
       const error = await toError(response);
-      throw new ApiError(401, error.message, RECENT_SIGN_IN);
+      // Admins and managers sign in with two steps: sign in again asking for a code (acr_values)
+      const twoStep = acrValues(response);
+      throw new ApiError(401, error.message, twoStep ? TWO_STEP : RECENT_SIGN_IN, twoStep);
     }
     if (response.status === 401) this.session.onUnauthorized?.();
     throw await toError(response);
@@ -112,6 +117,14 @@ export class ApiClient {
 
 /** The code of an answer asking the person to sign in again before an action. */
 export const RECENT_SIGN_IN = "auth.recent-sign-in";
+
+/** The code of an answer asking an admin or manager to sign in with two steps (a code from an authenticator). */
+export const TWO_STEP = "auth.two-step";
+
+/** acr_values="mfa" in the step-up challenge: how the person must sign in. */
+function acrValues(response: Response): string | undefined {
+  return /acr_values="([^"]+)"/.exec(response.headers.get("WWW-Authenticate") ?? "")?.[1];
+}
 
 function isStepUp(response: Response): boolean {
   return (response.headers.get("WWW-Authenticate") ?? "").includes("insufficient_user_authentication");

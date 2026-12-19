@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiClient, ApiError, RECENT_SIGN_IN } from "./client";
+import { ApiClient, ApiError, RECENT_SIGN_IN, TWO_STEP } from "./client";
 
 function respond(status: number, body?: unknown, headers: Record<string, string> = {}) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -43,6 +43,22 @@ describe("ApiClient", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).code).toBe(RECENT_SIGN_IN);
     expect((error as ApiError).message).toBe("For your security, sign in again to pay a bill.");
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it("asks an admin or manager to sign in with two steps", async () => {
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue(
+      respond(
+        401,
+        { detail: "Managers sign in with two steps: your password and a code from an authenticator app.", code: "auth.two-step" },
+        { "WWW-Authenticate": 'Bearer error="insufficient_user_authentication", error_description="Managers sign in with two steps", acr_values="mfa"' },
+      ),
+    );
+    const api = new ApiClient("", { token: () => "t", orgId: () => "org-1", onUnauthorized }, fetchMock);
+    const error = (await api.get("/v1/properties").catch((e: unknown) => e)) as ApiError;
+    expect(error.code).toBe(TWO_STEP);
+    expect(error.acrValues).toBe("mfa");
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
