@@ -23,7 +23,7 @@ export function VisitPanel({ job }: { job: WorkOrder }) {
           <>
             <dt>On the way</dt>
             <dd>
-              {t.etaMinutes != null ? `About ${t.etaMinutes} min away` : "Set off"}
+              {t.etaMinutes == null ? "Set off" : t.etaByRoad ? `${t.etaMinutes} min by road` : `About ${t.etaMinutes} min away`}
               {t.distanceKm != null && <span className="muted"> · {t.distanceKm.toFixed(1)} km</span>}
               {t.positionAt && <div className="muted small">Updated {dateTime(t.positionAt)}</div>}
             </dd>
