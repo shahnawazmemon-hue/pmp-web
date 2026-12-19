@@ -33,7 +33,7 @@ export function FeesPanel() {
   const fees = useMarketplaceFees(from, to, true);
 
   return (
-    <section className="panel stack" aria-labelledby="fees-title">
+    <section id="fees" className="panel stack" aria-labelledby="fees-title">
       <div className="row">
         <h3 id="fees-title">Platform fees</h3>
         <div className="segmented" role="tablist" aria-label="Period">

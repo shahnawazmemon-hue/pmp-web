@@ -70,20 +70,26 @@ function Staff({ home }: { home: Home }) {
   return (
     <>
       <section className="stats">
-        <Stat label="Open repairs" value={s.openRepairs} hint={s.emergencies > 0 ? `${s.emergencies} emergency` : "No emergencies"} />
-        <Stat label="Repairs to approve" value={s.repairsAwaiting} />
-        <Stat label="Leases ending (90 days)" value={s.leasesEnding} />
-        <Stat label="Early warnings" value={s.warnings} />
+        <Stat label="Open repairs" value={s.openRepairs} hint={s.emergencies > 0 ? `${s.emergencies} emergency` : "No emergencies"}
+          to="/maintenance?tab=all" />
+        <Stat label="Repairs to approve" value={s.repairsAwaiting} to="/maintenance?tab=approval" />
+        <Stat label="Leases ending (90 days)" value={s.leasesEnding} to="/leases?status=ACTIVE" />
+        <Stat label="Early warnings" value={s.warnings} to="#warnings" />
       </section>
       <StaffDashboard />
       <div className="two-columns">
-        <Panel title="Repairs waiting for approval" more={<Link to="/maintenance" className="small-link">All repairs</Link>}>
+        <Panel title="Repairs waiting for approval" more={<Link to="/maintenance?tab=approval" className="small-link">All repairs</Link>}>
           <Items items={s.repairsToApprove} empty="Nothing waiting for approval." link={(i) => `/maintenance/${i.id}`} />
         </Panel>
         <Panel title="Leases ending soon" more={<Link to="/leases" className="small-link">All leases</Link>}>
           <Items items={s.endingSoon} empty="No lease ends in the next 90 days." link={(i) => `/leases/${i.id}`} />
         </Panel>
       </div>
+      {s.billsToApprove.length > 0 && (
+        <Panel title="Bills waiting for approval" more={<Link to="/bills?status=PENDING_APPROVAL" className="small-link">All bills</Link>}>
+          <Items items={s.billsToApprove} empty="" link={() => "/bills?status=PENDING_APPROVAL"} />
+        </Panel>
+      )}
     </>
   );
 }
@@ -96,13 +102,13 @@ function Owner({ home }: { home: Home }) {
     <>
       <section className="stats">
         <Stat label="Your share this month" value={money(o.monthNet?.amount, o.currency)}
-          hint={`${money(o.month?.amount, o.currency)} in, ${money(o.monthExpenses?.amount, o.currency)} out`} />
+          hint={`${money(o.month?.amount, o.currency)} in, ${money(o.monthExpenses?.amount, o.currency)} out`} to="/reports" />
         <Stat label="Year to date" value={money(o.yearNet?.amount, o.currency)}
-          hint={`${money(o.yearCollected?.amount, o.currency)} collected`} />
+          hint={`${money(o.yearCollected?.amount, o.currency)} collected`} to="/reports" />
         <Stat label="Occupancy" value={`${o.occupancyPercent ?? 0}%`}
           hint={`${o.occupied} of ${o.units} units · ${o.properties} ${o.properties === 1 ? "property" : "properties"}`} />
         <Stat label="Repairs this year" value={money(o.repairCostsThisYear?.amount, o.currency)}
-          hint={`${o.openRepairs.length} open now`} />
+          hint={`${o.openRepairs.length} open now`} to="/reports" />
       </section>
       <div className="two-columns">
         <Panel title="Leases ending soon">
@@ -222,9 +228,11 @@ function Reviewer({ home, withoutOrganization }: { home: Home; withoutOrganizati
   return (
     <section className="stats">
       <Stat label="Providers waiting for review" value={r.waiting}
-        hint={withoutOrganization ? undefined : <Link to="/providers">Review them</Link>} />
-      <Stat label="Verified providers" value={r.verified} />
-      <Stat label="Platform fees this month" value={moneyByCurrency(r.feesThisMonth)} hint={`${r.payoutsThisMonth} payouts`} />
+        hint={withoutOrganization ? "Review them in an organization's console" : "Review them"}
+        to={withoutOrganization ? undefined : "/providers"} />
+      <Stat label="Verified providers" value={r.verified} to={withoutOrganization ? undefined : "/providers"} />
+      <Stat label="Platform fees this month" value={moneyByCurrency(r.feesThisMonth)} hint={`${r.payoutsThisMonth} payouts`}
+        to={withoutOrganization ? undefined : "/providers#fees"} />
     </section>
   );
 }
@@ -234,7 +242,7 @@ function Reviewer({ home, withoutOrganization }: { home: Home; withoutOrganizati
 function Applicant({ items }: { items: HomeItem[] }) {
   return (
     <Panel title="Homes you applied for" more={<a href="/homes" className="small-link">Browse homes</a>}>
-      <Items items={items} empty="No applications yet." />
+      <Items items={items} empty="No applications yet." href={() => "/homes/applications"} />
     </Panel>
   );
 }
@@ -265,15 +273,21 @@ function Panel({ title, more, children }: { title: string; more?: ReactNode; chi
   );
 }
 
-function Items({ items, empty, link }: { items: HomeItem[]; empty: string; link?: (i: HomeItem) => string }) {
-  if (items.length === 0) return <Empty>{empty}</Empty>;
+/** @param link a console page for a line; {@code href} a page outside the console (the public site) */
+function Items({ items, empty, link, href }: {
+  items: HomeItem[];
+  empty: string;
+  link?: (i: HomeItem) => string;
+  href?: (i: HomeItem) => string;
+}) {
+  if (items.length === 0) return empty ? <Empty>{empty}</Empty> : null;
   return (
     <table>
       <tbody>
         {items.map((i, n) => (
           <tr key={i.id ?? n}>
             <td>
-              {link && i.id ? <Link to={link(i)}>{i.title}</Link> : i.title}
+              {link && i.id ? <Link to={link(i)}>{i.title}</Link> : href ? <a href={href(i)}>{i.title}</a> : i.title}
               {i.detail && <div className="muted small">{i.detail}</div>}
             </td>
             <td className="num">{i.amount ? money(i.amount.amount, i.amount.currency) : ""}</td>

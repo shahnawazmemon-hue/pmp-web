@@ -75,6 +75,25 @@ describe("HomePage", () => {
     expect(screen.getByText("$300.00")).toBeInTheDocument();
   });
 
+  it("links a manager's numbers to where they come from", async () => {
+    renderHome({
+      roles: ["STAFF"],
+      staff: {
+        canApprove: true, units: 2, occupied: 1, onNotice: 0, vacant: 1, occupancyPercent: 50, monthlyRent: {}, owed: {},
+        leasesOwing: 0, openRepairs: 3, emergencies: 0, repairsAwaiting: 1,
+        repairsToApprove: [{ kind: "REPAIR", id: "r1", title: "Leaking tap", status: "AWAITING_APPROVAL" }],
+        billsAwaiting: 1, billsToApprove: [{ kind: "BILL", id: "b1", title: "Rivera Plumbing", status: "PENDING_APPROVAL" }],
+        leasesEnding: 1, endingSoon: [{ kind: "LEASE", id: "l1", title: "12 Home St · 1A", status: "OCCUPIED" }],
+        warnings: 0, topWarnings: [],
+      },
+    });
+    expect(await screen.findByRole("link", { name: /Repairs to approve/ })).toHaveAttribute("href", "/maintenance?tab=approval");
+    expect(screen.getByRole("link", { name: /Open repairs/ })).toHaveAttribute("href", "/maintenance?tab=all");
+    expect(screen.getByRole("link", { name: "Leaking tap" })).toHaveAttribute("href", "/maintenance/r1");
+    expect(screen.getByRole("link", { name: "12 Home St · 1A" })).toHaveAttribute("href", "/leases/l1");
+    expect(screen.getByRole("link", { name: "Rivera Plumbing" })).toHaveAttribute("href", "/bills?status=PENDING_APPROVAL");
+  });
+
   it("tells someone with nothing here yet how to start", async () => {
     renderHome({ roles: ["NEWCOMER"] });
     expect(await screen.findByText("Nothing here yet")).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useLeases, usePropertyNames } from "../api/queries";
 import type { LeaseStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
@@ -14,7 +14,10 @@ const TABS: Array<{ status: LeaseStatus | undefined; text: string }> = [
 ];
 
 export function LeasesPage() {
-  const [status, setStatus] = useState<LeaseStatus | undefined>("ACTIVE");
+  const [params] = useSearchParams();
+  const asked = params.get("status");
+  const [status, setStatus] = useState<LeaseStatus | undefined>(() =>
+    asked === "ALL" ? undefined : (TABS.find((t) => t.status === asked)?.status ?? "ACTIVE"));
   const leases = useLeases(status);
   const places = usePropertyNames();
   const { canManage } = useOrg();
