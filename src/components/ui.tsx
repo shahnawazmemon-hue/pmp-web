@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from "react";
 import { AuthContext } from "react-oidc-context";
-import { ApiError, RECENT_SIGN_IN } from "../api/client";
+import { ApiError, RECENT_SIGN_IN, TWO_STEP } from "../api/client";
 import { currentPath } from "../auth/AuthGate";
 import { label } from "../lib/format";
 
@@ -14,6 +14,9 @@ export function Loading({ what }: { what?: string }) {
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   if (error instanceof ApiError && error.code === RECENT_SIGN_IN) return <SignInAgain message={error.message} />;
+  if (error instanceof ApiError && error.code === TWO_STEP) {
+    return <SignInAgain message={error.message} acrValues={error.acrValues} label="Sign in with two steps" />;
+  }
   const message = error instanceof Error ? error.message : "Something went wrong.";
   const forbidden = error instanceof ApiError && error.status === 403;
   return (
@@ -113,7 +116,11 @@ export function saveFile(blob: Blob, filename: string): void {
  * in again (the password, and their second step if they set one up), then brings them back here to
  * do it again.
  */
-export function SignInAgain({ message }: { message: string }) {
+/**
+ * Signs the person in again for an action: their password again, or (acrValues "mfa", asked of admins
+ * and managers) with a code from an authenticator app too, which Keycloak first helps them add.
+ */
+export function SignInAgain({ message, acrValues, label = "Sign in again" }: { message: string; acrValues?: string; label?: string }) {
   const auth = useContext(AuthContext);
   return (
     <div className="notice warn" role="alert">
@@ -121,9 +128,15 @@ export function SignInAgain({ message }: { message: string }) {
       {auth && (
         <button
           className="button small primary"
-          onClick={() => void auth.signinRedirect({ prompt: "login", state: { returnTo: currentPath() } })}
+          onClick={() =>
+            void auth.signinRedirect({
+              prompt: "login",
+              ...(acrValues ? { acr_values: acrValues } : {}),
+              state: { returnTo: currentPath() },
+            })
+          }
         >
-          Sign in again
+          {label}
         </button>
       )}
     </div>
