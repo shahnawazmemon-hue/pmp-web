@@ -433,3 +433,10 @@ tr.muted td { color: var(--muted); }
 .home-title { font-size: 1.05rem; margin: 0.5rem 0 0.75rem; }
 .home-section + .home-section { border-top: 1px solid var(--line); padding-top: 1rem; }
 .home-alone { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+/* A video's still, marked as a video */
+.thumb-wrap { position: relative; display: inline-block; }
+.thumb-wrap .play {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; font-size: 1.4rem; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); pointer-events: none;
+}

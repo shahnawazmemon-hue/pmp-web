@@ -550,8 +550,16 @@ function kindOf(d: DocumentView): MediaKind {
 }
 
 function Thumb({ doc, kind }: { doc: DocumentView | undefined; kind: MediaKind }) {
-  const image = !!doc && doc.status === "AVAILABLE" && doc.contentType.startsWith("image/");
+  // A photo, or a video with a still from it
+  const image = !!doc && doc.status === "AVAILABLE" && (doc.contentType.startsWith("image/") || doc.renditions.includes("thumb"));
   const link = useDownloadLink(doc?.id ?? "", "thumb", image);
-  if (image && link.data) return <img className="thumb" src={link.data.url} alt={doc.fileName} loading="lazy" />;
+  if (image && link.data) {
+    return (
+      <span className="thumb-wrap">
+        <img className="thumb" src={link.data.url} alt={doc.fileName} loading="lazy" />
+        {kind === "VIDEO" && <span className="play" aria-hidden="true">▶</span>}
+      </span>
+    );
+  }
   return <div className="thumb placeholder">{kind === "VIDEO" ? "▶ Video" : kind === "FLOOR_PLAN" ? "Floor plan" : "Photo"}</div>;
 }
