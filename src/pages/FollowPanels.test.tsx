@@ -40,6 +40,15 @@ describe("following a repair", () => {
     expect(screen.getByRole("link", { name: "See on a map" })).toBeInTheDocument();
   });
 
+  it("says when the drive time is by road", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(json(200, {
+      workOrderId: "w1", status: "ACCEPTED", onTheWayAt: "2026-12-17T10:00:00Z", latitude: 40.005, longitude: -82.99,
+      distanceKm: 6.2, etaMinutes: 13, etaByRoad: true, propertyLatitude: 39.96, propertyLongitude: -82.99,
+    }));
+    renderWith(fetchMock, <VisitPanel job={job} />);
+    expect(await screen.findByText("13 min by road")).toBeInTheDocument();
+  });
+
   it("lets staff write to the tenant and the vendor", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (_input, init) =>
       init?.method === "POST"

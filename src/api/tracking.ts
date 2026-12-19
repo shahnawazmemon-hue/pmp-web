@@ -18,6 +18,8 @@ export interface Tracking {
   arrivedAt?: IsoInstant;
   propertyLatitude: number;
   propertyLongitude: number;
+  /** The drive time and distance are by road (the routing server); otherwise a straight-line estimate. */
+  etaByRoad?: boolean;
 }
 
 export interface JobMessage {
