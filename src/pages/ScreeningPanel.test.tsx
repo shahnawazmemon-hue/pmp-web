@@ -47,7 +47,7 @@ function renderPanel(fetchMock: typeof fetch, canManage: boolean, live = true) {
 
 describe("ScreeningPanel", () => {
   it("lets a manager ask for a screening", async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (_input, init) => {
       if (init?.method === "POST") return json(200, { ...complete, status: "AWAITING_APPLICANT" });
       return json(200, []);
     });

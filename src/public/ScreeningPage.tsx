@@ -252,16 +252,22 @@ interface CardRef {
 }
 
 function useCardRef(): CardRef {
-  const ref = useRef<CardRef>({
-    async confirm(secret: string) {
-      const { stripe, element } = ref.current;
-      if (!stripe || !element) throw new Error("The card form is still loading");
-      const result = await stripe.confirmCardSetup(secret, { payment_method: { card: element } });
-      if (result.error || !result.setupIntent) throw new Error(result.error?.message ?? "The card could not be added");
-      return result.setupIntent.id;
-    },
+  const [card] = useState<CardRef>(() => {
+    const holder: CardRef = {
+      async confirm(secret: string): Promise<string> {
+        const stripe: StripeLike | undefined = holder.stripe;
+        const element: StripeCardElement | undefined = holder.element;
+        if (!stripe || !element) throw new Error("The card form is still loading");
+        const result: { setupIntent?: { id: string }; error?: { message?: string } } = await stripe.confirmCardSetup(secret, {
+          payment_method: { card: element },
+        });
+        if (result.error || !result.setupIntent) throw new Error(result.error?.message ?? "The card could not be added");
+        return result.setupIntent.id;
+      },
+    };
+    return holder;
   });
-  return ref.current;
+  return card;
 }
 
 function loadStripe(): Promise<NonNullable<Window["Stripe"]>> {

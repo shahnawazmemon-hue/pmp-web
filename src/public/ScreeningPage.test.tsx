@@ -38,7 +38,7 @@ function renderPage(fetchMock: typeof fetch) {
 
 describe("ScreeningPage", () => {
   it("shows the disclosure, takes the applicant's details and consent, and pays the fee", async () => {
-    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
       const path = new URL(String(input), "http://x").pathname;
       if (path === "/v1/me/screenings/s1/card-setup") return json(200, { provider: "fake" });
       if (path === "/v1/me/screenings/s1/consent") return json(200, { ...waiting, status: "PAID" });
