@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRiskCounts } from "../api/risk";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "react-oidc-context";
 import { useOrg } from "../org/OrgProvider";
@@ -30,6 +31,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
       { to: "/leases", name: "Leases", icon: "leases", staff: true },
       { to: "/tour-requests", name: "Prospects", icon: "prospects", staff: true },
       { to: "/maintenance", name: "Maintenance", icon: "maintenance", staff: true },
+      { to: "/risk", name: "Fraud review", icon: "risk", staff: true },
     ],
   },
   {
@@ -58,6 +60,7 @@ const PLACES: Record<string, [string, string]> = {
   leases: ["Operations", "Leases"],
   "tour-requests": ["Operations", "Prospects"],
   applications: ["Operations", "Prospects"],
+  risk: ["Operations", "Fraud review"],
   maintenance: ["Operations", "Maintenance"],
   "service-requests": ["Operations", "Maintenance"],
   "work-orders": ["Operations", "Maintenance"],
@@ -74,6 +77,7 @@ export function Layout() {
   const { org, memberships, switchTo, isStaff } = useOrg();
   const profile = auth.user?.profile;
   const unread = useUnread().data ?? 0;
+  const risk = useRiskCounts(isStaff).data;
   const name = profile?.name ?? profile?.preferred_username ?? profile?.email ?? "Signed in";
   const initials = name
     .split(/[\s@.]+/)
@@ -122,6 +126,7 @@ export function Layout() {
                     <Icon name={i.icon} />
                     {i.name}
                     {i.to === "/inbox" && unread > 0 && <span className="count">{unread > 99 ? "99+" : unread}</span>}
+                    {i.to === "/risk" && (risk?.open ?? 0) > 0 && <span className="count">{risk!.open}</span>}
                   </NavLink>
                 ))}
               </div>

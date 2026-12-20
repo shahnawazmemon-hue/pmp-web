@@ -39,6 +39,10 @@ export interface StaffHome {
   endingSoon: HomeItem[];
   warnings: number;
   topWarnings: HomeItem[];
+  /** Possible fraud waiting for review (absent from servers before fraud detection). */
+  riskOpen?: number;
+  riskHigh?: number;
+  riskFlags?: HomeItem[];
 }
 
 export interface OwnerHome {

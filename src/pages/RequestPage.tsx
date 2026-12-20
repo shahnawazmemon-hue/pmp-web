@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RiskBadge } from "./RiskPage";
 import { Link, useParams } from "react-router";
 import { useAssign, usePropertyNames, useServiceRequest, useVendorMatches, useVendors, useWorkOrders } from "../api/queries";
 import { useOrg } from "../org/OrgProvider";
@@ -31,7 +32,7 @@ export function RequestPage() {
         title={r.title}
         subtitle={
           <>
-            <StatusBadge status={r.status} /> {label(r.urgency)} · {label(r.category)} ·{" "}
+            <StatusBadge status={r.status} /> <RiskBadge type="SERVICE_REQUEST" id={r.id} /> {label(r.urgency)} · {label(r.category)} ·{" "}
             <Link to={`/properties/${r.propertyId}`}>{places.get(r.propertyId) ?? "Property"}</Link>
             {r.leaseId && (
               <>

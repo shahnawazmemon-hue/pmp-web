@@ -12,6 +12,7 @@ const PATHS = {
   bills: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
   team: "M12 4a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0",
   reports: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  risk: "M12 3l9 16H3zM12 10v4M12 17v.01",
   menu: "M4 7h16M4 12h16M4 17h16",
   signout: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
 } as const;
