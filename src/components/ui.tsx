@@ -80,6 +80,11 @@ const TONES: Record<string, string> = {
   REJECTED: "bad",
   FAILED: "bad",
   RETURNED: "bad",
+  AWAITING_APPLICANT: "warn",
+  PAYMENT_FAILED: "bad",
+  ORDERED: "info",
+  COMPLETE: "good",
+  EXPIRED: "neutral",
 };
 
 export function StatusBadge({ status }: { status: string }) {

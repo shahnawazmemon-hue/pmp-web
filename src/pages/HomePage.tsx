@@ -49,7 +49,9 @@ export function Sections({ home, withoutOrganization }: { home: Home; withoutOrg
           {role === "VENDOR" && home.vendor && <Vendor home={home} />}
           {role === "PROVIDER" && home.provider && <Provider home={home} />}
           {role === "REVIEWER" && home.reviewer && <Reviewer home={home} withoutOrganization={withoutOrganization} />}
-          {role === "APPLICANT" && home.applicant && <Applicant items={home.applicant.applications} />}
+          {role === "APPLICANT" && home.applicant && (
+            <Applicant items={home.applicant.applications} screenings={home.applicant.screenings ?? []} />
+          )}
           {role === "NEWCOMER" && <Newcomer />}
         </section>
       ))}
@@ -248,11 +250,18 @@ function Reviewer({ home, withoutOrganization }: { home: Home; withoutOrganizati
 
 // ---- applicant, newcomer ----
 
-function Applicant({ items }: { items: HomeItem[] }) {
+function Applicant({ items, screenings }: { items: HomeItem[]; screenings: HomeItem[] }) {
   return (
-    <Panel title="Homes you applied for" more={<a href="/homes" className="small-link">Browse homes</a>}>
+    <>
+      {screenings.length > 0 && (
+        <Panel title="Waiting for you: screening">
+          <Items items={screenings} empty="" href={(i) => `/homes/screenings/${i.id}`} />
+        </Panel>
+      )}
+      <Panel title="Homes you applied for" more={<a href="/homes" className="small-link">Browse homes</a>}>
       <Items items={items} empty="No applications yet." href={() => "/homes/applications"} />
     </Panel>
+    </>
   );
 }
 

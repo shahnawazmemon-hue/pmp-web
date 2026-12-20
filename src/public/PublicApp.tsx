@@ -10,8 +10,9 @@ import { onSigninCallback } from "../auth/AuthGate";
 import type { AppConfig } from "../config";
 import { label } from "../lib/format";
 import { ListingPage } from "./ListingPage";
+import { ScreeningPage } from "./ScreeningPage";
 import { SearchPage } from "./SearchPage";
-import { useMyApplications } from "./api";
+import { useMyApplications, useMyScreenings } from "./api";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -62,6 +63,7 @@ function PublicClient({ apiBase }: { apiBase: string }) {
           children: [
             { index: true, element: <SearchPage /> },
             { path: "applications", element: <MyApplicationsPage /> },
+            { path: "screenings/:id", element: <ScreeningPage /> },
             { path: ":unitId", element: <ListingPage /> },
           ],
         },
@@ -108,6 +110,8 @@ function PublicLayout() {
 function MyApplicationsPage() {
   const auth = useAuth();
   const mine = useMyApplications(auth.isAuthenticated);
+  const screenings = useMyScreenings(auth.isAuthenticated);
+  const waiting = (screenings.data ?? []).filter((s) => s.status === "AWAITING_APPLICANT" || s.status === "PAYMENT_FAILED");
   if (!auth.isAuthenticated) {
     return (
       <div className="center-card">
@@ -121,6 +125,14 @@ function MyApplicationsPage() {
   return (
     <section>
       <h1>My applications</h1>
+      {waiting.map((s) => (
+        <p key={s.id} className="notice warn">
+          <span>The property manager for {s.listingTitle} asks for a credit and background check.</span>
+          <Link className="button small primary" to={`/homes/screenings/${s.id}`}>
+            Complete it
+          </Link>
+        </p>
+      ))}
       {mine.isPending ? (
         <p className="muted">Loading…</p>
       ) : !mine.data?.length ? (

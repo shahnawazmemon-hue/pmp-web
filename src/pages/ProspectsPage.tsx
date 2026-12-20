@@ -15,6 +15,7 @@ import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components
 import { useOrg } from "../org/OrgProvider";
 import { date, dateTime, money } from "../lib/format";
 import { ApplicantSummaryPanel } from "./ApplicantSummaryPanel";
+import { ScreeningPanel, ScreeningSettingsPanel } from "./ScreeningPanel";
 
 /** People who found a home on the public site: tour requests and rental applications. */
 export function ProspectsPage({ tab }: { tab: "tours" | "applications" }) {
@@ -214,6 +215,7 @@ function Applications() {
         </label>
         {!canManage && <span className="muted small">Only managers can approve or decline.</span>}
       </div>
+      <ScreeningSettingsPanel canManage={canManage} />
       {applications.isPending && <Loading what="applications" />}
       {applications.isError && <ErrorBox error={applications.error} />}
       {decide.isError && <ErrorBox error={decide.error} />}
@@ -361,6 +363,7 @@ function ApplicationRow({
               )}
             </dl>
             {live && <ApplicantSummaryPanel applicationId={a.id} />}
+            <ScreeningPanel applicationId={a.id} live={live} canManage={canDecide} />
           </td>
         </tr>
       )}

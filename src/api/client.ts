@@ -33,6 +33,8 @@ type Query = Record<string, string | number | boolean | null | undefined | strin
 export interface RequestOptions {
   /** false: send no X-Org-Id (calls about the person, not an organization, such as their memberships). */
   org?: boolean;
+  /** More headers, such as an Idempotency-Key. */
+  headers?: Record<string, string>;
 }
 
 export class ApiClient {
@@ -50,8 +52,8 @@ export class ApiClient {
     return this.json<T>("GET", path, query, undefined, options);
   }
 
-  post<T>(path: string, body?: unknown, query?: Query): Promise<T> {
-    return this.json<T>("POST", path, query, body);
+  post<T>(path: string, body?: unknown, query?: Query, options?: RequestOptions): Promise<T> {
+    return this.json<T>("POST", path, query, body, options);
   }
 
   put<T>(path: string, body?: unknown): Promise<T> {
@@ -95,6 +97,7 @@ export class ApiClient {
     const org = options?.org === false ? undefined : this.session.orgId();
     if (org) headers.set("X-Org-Id", org);
     if (body !== undefined) headers.set("Content-Type", "application/json");
+    for (const [name, value] of Object.entries(options?.headers ?? {})) headers.set(name, value);
 
     const response = await this.fetchImpl(this.url(path, query), {
       method,
