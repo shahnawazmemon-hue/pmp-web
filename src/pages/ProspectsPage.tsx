@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RiskBadge } from "./RiskPage";
 import { Link, NavLink, Navigate, useParams, useSearchParams } from "react-router";
 import {
   useApplications,
@@ -274,7 +275,8 @@ function ApplicationRow({
         <td>
           <button className="link-like" onClick={onToggle} aria-expanded={open}>
             {a.name}
-          </button>
+          </button>{" "}
+          {open && <RiskBadge type="APPLICATION" id={a.id} />}
         </td>
         <td>{a.moveIn ? date(a.moveIn) : "—"}</td>
         <td className="num">{a.monthlyIncome == null ? "—" : money(a.monthlyIncome, a.currency)}</td>

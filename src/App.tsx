@@ -10,6 +10,7 @@ import type { AppConfig } from "./config";
 import { Layout } from "./components/Layout";
 import { OrgProvider, useOrg } from "./org/OrgProvider";
 import { HomePage } from "./pages/HomePage";
+import { RiskPage } from "./pages/RiskPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { PropertyPage } from "./pages/PropertyPage";
 import { LeasePage } from "./pages/LeasePage";
@@ -132,6 +133,7 @@ function Routes() {
             { path: "bills", element: <BillsPage /> },
             { path: "providers", element: <ProvidersPage /> },
             { path: "reports", element: <ReportsPage /> },
+            { path: "risk", element: <RiskPage /> },
             { path: "inbox", element: <InboxPage /> },
             { path: "tour-requests", element: <ProspectsPage tab="tours" /> },
             { path: "tour-requests/:id", element: <ProspectLink tab="tours" /> },

@@ -75,7 +75,16 @@ function Staff({ home }: { home: Home }) {
         <Stat label="Repairs to approve" value={s.repairsAwaiting} to="/maintenance?tab=approval" />
         <Stat label="Leases ending (90 days)" value={s.leasesEnding} to="/leases?status=ACTIVE" />
         <Stat label="Early warnings" value={s.warnings} to="#warnings" />
+        {s.riskOpen !== undefined && (
+          <Stat label="Possible fraud" value={s.riskOpen} to="/risk"
+            hint={(s.riskHigh ?? 0) > 0 ? `${s.riskHigh} high risk` : "To review"} />
+        )}
       </section>
+      {(s.riskFlags?.length ?? 0) > 0 && (
+        <Panel title="Possible fraud to review" more={<Link to="/risk" className="small-link">Fraud review</Link>}>
+          <Items items={s.riskFlags!} empty="" link={() => "/risk"} />
+        </Panel>
+      )}
       <StaffDashboard />
       <div className="two-columns">
         <Panel title="Repairs waiting for approval" more={<Link to="/maintenance?tab=approval" className="small-link">All repairs</Link>}>

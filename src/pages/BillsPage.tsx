@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRiskFlags, type RiskFlag } from "../api/risk";
 import { Link, useSearchParams } from "react-router";
 import { useBillAction, useBills, type BillAction } from "../api/queries";
 import type { Bill, BillStatus } from "../api/types";
@@ -23,6 +24,9 @@ export function BillsPage() {
   const [status, setStatus] = useState<BillStatus | undefined>(() =>
     asked === "ALL" ? undefined : (TABS.find((t) => t.status === asked)?.status ?? "PENDING_APPROVAL"));
   const bills = useBills(status);
+  // One question for the whole list: which of these bills look wrong
+  const flags = useRiskFlags({ status: "OPEN", subjectType: "BILL" });
+  const risky = new Map((Array.isArray(flags.data) ? flags.data : []).filter((f) => f.level !== "LOW").map((f) => [f.subjectId, f]));
 
   return (
     <>
@@ -63,7 +67,7 @@ export function BillsPage() {
             </thead>
             <tbody>
               {bills.data.map((b) => (
-                <BillRow key={b.id} bill={b} />
+                <BillRow key={b.id} bill={b} risk={risky.get(b.id)} />
               ))}
             </tbody>
           </table>
@@ -75,7 +79,7 @@ export function BillsPage() {
 
 type Form = "reject" | "record" | "price" | null;
 
-export function BillRow({ bill }: { bill: Bill }) {
+export function BillRow({ bill, risk }: { bill: Bill; risk?: RiskFlag }) {
   const { canManage } = useOrg();
   const action = useBillAction();
   const [form, setForm] = useState<Form>(null);
@@ -87,7 +91,17 @@ export function BillRow({ bill }: { bill: Bill }) {
   return (
     <>
       <tr>
-        <td>{bill.vendorName ?? "—"}</td>
+        <td>
+          {bill.vendorName ?? "—"}
+          {risk && (
+            <>
+              {" "}
+              <Link to="/risk" className={`badge ${risk.level === "HIGH" ? "bad" : "warn"}`} title={risk.reasons.map((r) => r.text).join("\n")}>
+                Possible fraud
+              </Link>
+            </>
+          )}
+        </td>
         <td>
           <Link to={`/properties/${bill.propertyId}`}>View</Link>
         </td>

@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { RiskBadge } from "./RiskPage";
 import { useSignLease } from "../api/edits";
 import { useOrg } from "../org/OrgProvider";
 import { useCharges, useLease, useLeaseBalance, usePayments } from "../api/queries";
@@ -28,7 +29,7 @@ export function LeasePage() {
         title={tenants.map((t) => t.email ?? t.subject).join(", ") || "Lease"}
         subtitle={
           <>
-            <StatusBadge status={l.status} /> {date(l.startDate)} to {date(l.endedOn ?? l.endDate)} ·{" "}
+            <StatusBadge status={l.status} /> <RiskBadge type="LEASE" id={l.id} /> {date(l.startDate)} to {date(l.endedOn ?? l.endDate)} ·{" "}
             <Link to={`/properties/${l.propertyId}`}>Property</Link>
           </>
         }
