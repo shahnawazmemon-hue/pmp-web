@@ -450,3 +450,19 @@ tr.muted td { color: var(--muted); }
 /* Fraud review */
 .flag-title { margin: 0.3rem 0 0; font-size: 1rem; }
 .button.danger { border-color: var(--bad, #b42318); color: var(--bad, #b42318); }
+
+/* Screening: credit and background checks */
+.screening-panel { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--line, #e5e5e5); }
+.screening-panel h4 { margin: 0 0 0.4rem; }
+.screening-facts { margin: 0.4rem 0; padding-left: 1.2rem; }
+.screening-facts .bad-text, .bad-text { color: var(--bad); font-weight: 600; }
+.screening-report { margin-top: 0.75rem; }
+.screening-report section { margin: 0.75rem 0; }
+.screening-report h4 { display: flex; gap: 0.5rem; align-items: center; margin: 0 0 0.3rem; }
+.screening-settings { margin: 0.5rem 0; }
+.screening-settings label.inline { display: inline-flex; gap: 0.3rem; margin-right: 1rem; }
+.screening-settings fieldset { border: none; padding: 0; margin: 0.5rem 0; }
+.consent-text { white-space: pre-line; background: var(--surface-2, #f6f6f6); padding: 0.75rem 1rem; border-radius: var(--radius-small); max-height: 22rem; overflow: auto; }
+.consent-form { display: grid; gap: 0.6rem; max-width: 36rem; }
+.consent-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.card-element { padding: 0.6rem; border: 1px solid var(--line, #ccc); border-radius: var(--radius-small); background: white; }

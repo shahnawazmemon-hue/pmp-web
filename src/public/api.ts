@@ -1,5 +1,7 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi } from "../api/ApiProvider";
+import type { ScreeningCheck, ScreeningReport, ScreeningStatus } from "../api/screening";
+import type { Money } from "../api/types";
 
 /** A photo, video or floor plan of a listing; its links work for a while (expiresAt). */
 export interface ListingMedia {
@@ -175,4 +177,94 @@ export function useMyApplications(enabled: boolean) {
 
 export function distance(meters: number): string {
   return meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${(meters / 1000).toFixed(1)} km`;
+}
+
+// ---- screening: the applicant's side ----
+
+export interface MyScreening {
+  id: string;
+  listingTitle: string;
+  checks: ScreeningCheck[];
+  fee: Money;
+  status: ScreeningStatus;
+  requestedAt: string;
+  expiresAt: string;
+  consentedAt?: string;
+  completedAt?: string;
+  failure?: string;
+  disclosure: { version: string; provider: string; providerContact: string; text: string };
+}
+
+export interface ConsentForm {
+  agree: boolean;
+  signature: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  dateOfBirth: string;
+  ssn: string;
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  providerToken?: string;
+}
+
+export function useMyScreenings(enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["public", "my-screenings"],
+    queryFn: () => api.get<MyScreening[]>("/v1/me/screenings", undefined, PUBLIC),
+    enabled,
+  });
+}
+
+export function useMyScreening(id: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["public", "my-screening", id],
+    queryFn: () => api.get<MyScreening>(`/v1/me/screenings/${id}`, undefined, PUBLIC),
+    enabled,
+    refetchInterval: (q) => (q.state.data?.status === "PAID" || q.state.data?.status === "ORDERED" ? 4_000 : false),
+  });
+}
+
+export function useCardSetup(id: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["public", "screening-card", id],
+    queryFn: () =>
+      api.post<{ provider: string; clientSecret?: string; publishableKey?: string }>(
+        `/v1/me/screenings/${id}/card-setup`,
+        undefined,
+        undefined,
+        PUBLIC,
+      ),
+    enabled,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+}
+
+export function useConsent(id: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ form, key }: { form: ConsentForm; key: string }) =>
+      api.post<MyScreening>(`/v1/me/screenings/${id}/consent`, form, undefined, { org: false, headers: { "Idempotency-Key": key } }),
+    onSuccess: (s) => {
+      qc.setQueryData(["public", "my-screening", id], s);
+      void qc.invalidateQueries({ queryKey: ["public", "my-screenings"] });
+    },
+  });
+}
+
+export function useMyScreeningReport(id: string, enabled: boolean) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["public", "my-screening-report", id],
+    queryFn: () => api.get<ScreeningReport>(`/v1/me/screenings/${id}/report`, undefined, PUBLIC),
+    enabled,
+    staleTime: Infinity,
+  });
 }

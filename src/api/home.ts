@@ -125,7 +125,8 @@ export interface Home {
   vendor?: VendorHome;
   provider?: ProviderHome;
   reviewer?: ReviewerHome;
-  applicant?: { applications: HomeItem[] };
+  /** screenings: credit and background checks waiting for the applicant (kind SCREENING) */
+  applicant?: { applications: HomeItem[]; screenings?: HomeItem[] };
   unavailable: string[];
 }
 
