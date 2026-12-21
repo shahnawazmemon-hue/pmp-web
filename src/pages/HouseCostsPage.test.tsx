@@ -85,7 +85,7 @@ describe("HouseCostsPage", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([i, init]) => init?.method === "POST" && String(i).endsWith("/v1/house/costs"))).toBe(true));
     const post = fetchMock.mock.calls.find(([i, init]) => init?.method === "POST" && String(i).endsWith("/v1/house/costs"));
     expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
-      category: "MORTGAGE", payee: "Lakeside Home Loans", amount: { amount: 1850, currency: "USD" }, billDate: "2026-12-01",
+      category: "MORTGAGE", payee: "Lakeside Home Loans", amount: 1850, currency: "USD", billDate: "2026-12-01",
       dueOn: "2026-12-15", taxTag: "MORTGAGE_INTEREST", taxAmount: 1210.55, documentId: "d1", read: true,
       description: "Account ending 5678",
     });

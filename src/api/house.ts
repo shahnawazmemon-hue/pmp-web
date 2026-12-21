@@ -72,7 +72,8 @@ export interface CostInput {
   category: HouseCategory;
   payee: string;
   description?: string;
-  amount: Money;
+  amount: number;
+  currency: string;
   billDate: string;
   dueOn?: string;
   paidOn?: string;
@@ -200,7 +201,8 @@ export function useSaveRecurring() {
   const api = useApi();
   const done = useInvalidateHouse();
   return useMutation({
-    mutationFn: (input: Omit<Recurring, "id" | "active">) => api.post<Recurring>("/v1/house/recurring", input),
+    mutationFn: (input: Omit<Recurring, "id" | "active" | "amount"> & { amount?: number; currency: string }) =>
+      api.post<Recurring>("/v1/house/recurring", input),
     onSuccess: done,
   });
 }
