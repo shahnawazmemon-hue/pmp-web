@@ -4,7 +4,7 @@ import { OrgContext } from "../org/OrgProvider";
 import { useApi } from "./ApiProvider";
 import type { Money } from "./types";
 
-export type HomeRole = "STAFF" | "OWNER" | "TENANT" | "VENDOR" | "PROVIDER" | "REVIEWER" | "APPLICANT" | "NEWCOMER";
+export type HomeRole = "HOMEOWNER" | "STAFF" | "OWNER" | "TENANT" | "VENDOR" | "PROVIDER" | "REVIEWER" | "APPLICANT" | "NEWCOMER";
 
 /** A short line to show: {@code kind} says what it is (REPAIR, BILL, LEASE, JOB, CHARGE, LETTER, WARNING, APPLICATION). */
 export interface HomeItem {
@@ -116,8 +116,25 @@ export interface ReviewerHome {
 }
 
 /** Everyone's home page: one section for each way they use the platform; {@code roles} lists them, main first. */
+export interface HomeownerHome {
+  houseId?: string;
+  address?: string;
+  currency: string;
+  thisMonth: number;
+  thisYear: number;
+  utilitiesThisYear: number;
+  unpaid: number;
+  /** HOUSE_COST (unpaid) or HOUSE_RECURRING (coming due) */
+  dueSoon: HomeItem[];
+  openRepairs: number;
+  /** Repairs and repair bills waiting for them */
+  toApprove: HomeItem[];
+}
+
 export interface Home {
-  organization?: { id: string; name?: string; role: string };
+  organization?: { id: string; name?: string; role: string; kind?: "BUSINESS" | "HOUSEHOLD" };
+  /** A homeowner's own house (the organization is a household). */
+  homeowner?: HomeownerHome;
   roles: HomeRole[];
   staff?: StaffHome;
   owner?: OwnerHome;

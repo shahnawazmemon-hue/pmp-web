@@ -24,6 +24,9 @@ import { VendorsPage } from "./pages/VendorsPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { NewPropertyPage } from "./pages/NewPropertyPage";
+import { HouseCostsPage } from "./pages/HouseCostsPage";
+import { ProsPage } from "./pages/ProsPage";
+import { TaxYearPage } from "./pages/TaxYearPage";
 import { NewLeasePage } from "./pages/NewLeasePage";
 import { TeamPage } from "./pages/TeamPage";
 import { NewOrganizationPage } from "./pages/NewOrganizationPage";
@@ -134,6 +137,9 @@ function Routes() {
             { path: "providers", element: <ProvidersPage /> },
             { path: "reports", element: <ReportsPage /> },
             { path: "risk", element: <RiskPage /> },
+            { path: "house/costs", element: <HouseCostsPage /> },
+            { path: "house/tax", element: <TaxYearPage /> },
+            { path: "house/pros", element: <ProsPage /> },
             { path: "inbox", element: <InboxPage /> },
             { path: "tour-requests", element: <ProspectsPage tab="tours" /> },
             { path: "tour-requests/:id", element: <ProspectLink tab="tours" /> },

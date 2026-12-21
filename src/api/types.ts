@@ -43,12 +43,14 @@ export interface IssuedInvitation {
 }
 
 /** What brings someone here, asked once after they register. */
-export type Intent = "MANAGER" | "OWNER" | "TENANT" | "PROSPECT" | "PROVIDER";
+export type Intent = "MANAGER" | "OWNER" | "TENANT" | "PROSPECT" | "PROVIDER" | "HOMEOWNER";
 
 export interface Membership {
   orgId: Uuid;
   orgName: string;
   role: Role;
+  /** HOUSEHOLD: a homeowner's own house, not a landlord's business (missing from older servers). */
+  kind?: "BUSINESS" | "HOUSEHOLD";
 }
 
 // ---- properties ----

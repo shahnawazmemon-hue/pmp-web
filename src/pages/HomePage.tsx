@@ -6,6 +6,7 @@ import { date, money, moneyByCurrency, today } from "../lib/format";
 import { StaffDashboard } from "./StaffDashboard";
 
 const TITLES: Record<HomeRole, string> = {
+  HOMEOWNER: "Your house",
   STAFF: "Your organization",
   OWNER: "Your properties",
   TENANT: "Your home",
@@ -43,6 +44,7 @@ export function Sections({ home, withoutOrganization }: { home: Home; withoutOrg
       {home.roles.map((role) => (
         <section key={role} aria-label={TITLES[role]} className="home-section">
           {several && <h2 className="home-title">{TITLES[role]}</h2>}
+          {role === "HOMEOWNER" && home.homeowner && <Homeowner home={home} />}
           {role === "STAFF" && home.staff && <Staff home={home} />}
           {role === "OWNER" && home.owner && <Owner home={home} />}
           {role === "TENANT" && home.tenant && <Tenant home={home} />}
@@ -62,6 +64,45 @@ export function Sections({ home, withoutOrganization }: { home: Home; withoutOrg
         </p>
       )}
     </div>
+  );
+}
+
+// ---- a homeowner's own house ----
+
+function Homeowner({ home }: { home: Home }) {
+  const h = home.homeowner!;
+  if (!h.houseId) {
+    return (
+      <section className="panel">
+        <h3>Add your house</h3>
+        <p className="muted">Its address lets repair pros nearby find it, and keeps its bills and receipts together.</p>
+        <Link className="button primary" to="/properties/new">
+          Add my house
+        </Link>
+      </section>
+    );
+  }
+  return (
+    <>
+      <section className="stats">
+        <Stat label="Spent this month" value={money(h.thisMonth, h.currency)} to="/house/costs" />
+        <Stat label="This year" value={money(h.thisYear, h.currency)} hint={`Utilities ${money(h.utilitiesThisYear, h.currency)}`} to="/house/costs" />
+        <Stat label="Unpaid bills" value={h.unpaid} to="/house/costs" />
+        <Stat label="Open repairs" value={h.openRepairs} to="/maintenance" />
+      </section>
+      <p className="muted small">
+        {h.address} · <Link to={`/properties/${h.houseId}`}>House details</Link> · <Link to="/house/pros">Find a repair pro</Link> ·{" "}
+        <Link to="/house/tax">Tax year</Link>
+      </p>
+      <Panel title="Due soon">
+        <Items items={h.dueSoon} empty="Nothing due in the next 30 days." link={() => "/house/costs"} />
+      </Panel>
+      {h.toApprove.length > 0 && (
+        <Panel title="Waiting for you">
+          <Items items={h.toApprove} empty="" link={(i) => (i.kind === "BILL" ? "/bills" : `/maintenance/${i.id}`)} />
+        </Panel>
+      )}
+    </>
   );
 }
 
