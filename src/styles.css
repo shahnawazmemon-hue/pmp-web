@@ -466,3 +466,13 @@ tr.muted td { color: var(--muted); }
 .consent-form { display: grid; gap: 0.6rem; max-width: 36rem; }
 .consent-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .card-element { padding: 0.6rem; border: 1px solid var(--line, #ccc); border-radius: var(--radius-small); background: white; }
+
+/* A homeowner's house */
+.notice.info { color: var(--info); background: var(--info-soft); }
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.6rem 1rem; align-items: end; }
+.grid-3 label, .cost-form label { display: grid; gap: 0.25rem; }
+.cost-form { margin-top: 0.75rem; display: grid; gap: 0.75rem; }
+.file-button { cursor: pointer; }
+.two-inline { display: grid; grid-template-columns: 2fr 1fr; gap: 0.4rem; }
+.filters label.inline { display: inline-flex; gap: 0.3rem; align-items: center; }

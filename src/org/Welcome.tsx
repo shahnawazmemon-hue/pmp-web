@@ -8,6 +8,7 @@ import { StartOrganization } from "./StartOrganization";
 const CHOICES: Array<{ intent: Intent; title: string; what: string }> = [
   { intent: "MANAGER", title: "I manage rentals", what: "A landlord or property manager: your properties, leases, rent and repairs." },
   { intent: "TENANT", title: "I rent a home", what: "Pay rent, report repairs and follow them." },
+  { intent: "HOMEOWNER", title: "I own the home I live in", what: "Track its bills and taxes, and find repair pros." },
   { intent: "OWNER", title: "I own a property someone manages", what: "See how your property is doing." },
   { intent: "PROSPECT", title: "I'm looking for a home", what: "Browse homes for rent and apply." },
   { intent: "PROVIDER", title: "I do repairs", what: "Get repair jobs near you from property managers." },
@@ -52,6 +53,12 @@ export function Welcome({ onCreated }: { onCreated: (orgId: string) => void }) {
         <>
           <p className="muted">Start your organization: your company, or just your own properties.</p>
           <StartOrganization onCreated={onCreated} />
+        </>
+      )}
+      {intent === "HOMEOWNER" && (
+        <>
+          <p className="muted">Set up your household: your house, its bills and taxes, and repairs.</p>
+          <StartOrganization household onCreated={onCreated} />
         </>
       )}
       {(intent === "TENANT" || intent === "OWNER") && (

@@ -46,7 +46,7 @@ export async function attachFile(api: ApiClient, ownerType: DocumentOwner, owner
   return api.post<DocumentView>(`/v1/documents/${ticket.documentId}/complete`);
 }
 
-async function uploadAndWait(api: ApiClient, ownerType: DocumentOwner, ownerId: string, kind: DocumentKind, file: File,
+export async function uploadAndWait(api: ApiClient, ownerType: DocumentOwner, ownerId: string, kind: DocumentKind, file: File,
                              wait = 1500, tries = 40): Promise<DocumentView> {
   let doc = await attachFile(api, ownerType, ownerId, kind, file);
   for (let i = 0; doc.status === "PROCESSING" && i < tries; i++) {

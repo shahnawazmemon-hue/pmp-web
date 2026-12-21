@@ -51,6 +51,22 @@ const GROUPS: { title?: string; items: Item[] }[] = [
   },
 ];
 
+/** A homeowner's own house: no leases, tenants or prospects. */
+const HOUSE_GROUPS: { title?: string; items: Item[] }[] = [
+  { items: [{ to: "/", name: "Home", icon: "overview", end: true }, { to: "/inbox", name: "Inbox", icon: "inbox" }] },
+  {
+    title: "My house",
+    items: [
+      { to: "/house/costs", name: "Costs and bills", icon: "bills" },
+      { to: "/house/tax", name: "Tax year", icon: "reports" },
+      { to: "/maintenance", name: "Repairs", icon: "maintenance", staff: true },
+      { to: "/house/pros", name: "Find a pro", icon: "vendors" },
+      { to: "/bills", name: "Repair bills", icon: "bills", staff: true },
+      { to: "/team", name: "Household", icon: "team", staff: true },
+    ],
+  },
+];
+
 /** Where a page sits, for the path in the top bar: the first part of its address. */
 const PLACES: Record<string, [string, string]> = {
   "": ["", "Home"],
@@ -70,6 +86,7 @@ const PLACES: Record<string, [string, string]> = {
   team: ["Organization", "Team"],
   organizations: ["Organization", "New organization"],
   reports: ["Organization", "Reports"],
+  house: ["My house", ""],
 };
 
 export function Layout() {
@@ -95,6 +112,7 @@ export function Layout() {
   const deeper = location.pathname.split("/").filter(Boolean).length > 1;
   const reviewer = useMarketplaceAdmin().data === true;
   const visible = (i: Item) => (i.platform ? reviewer : isStaff || !i.staff);
+  const household = org.kind === "HOUSEHOLD";
 
   return (
     <div className={menuOpen ? "shell menu-open" : "shell"}>
@@ -115,7 +133,7 @@ export function Layout() {
           </select>
         </label>
         <nav aria-label="Main">
-          {GROUPS.map((g) => {
+          {(household ? HOUSE_GROUPS : GROUPS).map((g) => {
             const items = g.items.filter(visible);
             if (items.length === 0) return null;
             return (
