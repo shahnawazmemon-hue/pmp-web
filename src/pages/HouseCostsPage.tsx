@@ -274,7 +274,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
         {assistant.data?.enabled && (
           <label className="button primary file-button">
             {read.isPending ? "Reading…" : "Read a bill (photo or PDF)"}
-            <input type="file" accept="image/*,application/pdf" hidden disabled={read.isPending}
+            <input type="file" accept="image/*,application/pdf" hidden disabled={read.isPending} aria-label="Bill file"
               onChange={(e) => e.target.files?.[0] && readBill(e.target.files[0])} />
           </label>
         )}

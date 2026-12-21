@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -31,6 +31,8 @@ const cost = {
   id: "c1", propertyId: "p1", category: "ELECTRICITY", payee: "City Power", amount: { amount: 128.4, currency: "USD" },
   billDate: "2026-12-10", dueOn: "2026-12-26", taxYear: 2026, source: "READ", usage: 640, usageUnit: "kWh",
 };
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("HouseCostsPage", () => {
   it("shows what the house costs and marks a bill paid", async () => {
@@ -72,8 +74,9 @@ describe("HouseCostsPage", () => {
       if (path === "/v1/house/costs" && init?.method === "POST") return json(200, { id: "c2" });
       return json(404, {});
     });
+    vi.stubGlobal("fetch", fetchMock);
     renderIt(<AddCost houseId="p1" wait={1} />, fetchMock);
-    const input = (await screen.findByText("Read a bill (photo or PDF)")).querySelector("input")!;
+    const input = await screen.findByLabelText("Bill file");
     await userEvent.upload(input, new File(["%PDF"], "stmt.pdf", { type: "application/pdf" }));
     expect(await screen.findByDisplayValue("Lakeside Home Loans")).toBeInTheDocument();
     expect(screen.getByDisplayValue("1210.55")).toBeInTheDocument();
