@@ -56,6 +56,11 @@ export class ApiClient {
     return this.json<T>("POST", path, query, body, options);
   }
 
+  /** Files sent with the request itself (a voice note, a bank statement), for the API to read and forget. */
+  postForm<T>(path: string, form: FormData, query?: Query): Promise<T> {
+    return this.json<T>("POST", path, query, form);
+  }
+
   put<T>(path: string, body?: unknown): Promise<T> {
     return this.json<T>("PUT", path, undefined, body);
   }
@@ -96,13 +101,15 @@ export class ApiClient {
     if (token) headers.set("Authorization", `Bearer ${token}`);
     const org = options?.org === false ? undefined : this.session.orgId();
     if (org) headers.set("X-Org-Id", org);
-    if (body !== undefined) headers.set("Content-Type", "application/json");
+    // A form's type carries its boundary, so the browser sets it
+    const form = body instanceof FormData;
+    if (body !== undefined && !form) headers.set("Content-Type", "application/json");
     for (const [name, value] of Object.entries(options?.headers ?? {})) headers.set(name, value);
 
     const response = await this.fetchImpl(this.url(path, query), {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: form ? body : body === undefined ? undefined : JSON.stringify(body),
     });
     if (response.ok) return response;
     // Signed in too long ago for this action (OAuth step-up, RFC 9470): not an expired session, so no

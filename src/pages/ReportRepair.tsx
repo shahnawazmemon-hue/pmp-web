@@ -5,6 +5,7 @@ import { useAssistant } from "../api/assistant";
 import { usePropertyNames } from "../api/queries";
 import { ErrorBox } from "../components/ui";
 import { label } from "../lib/format";
+import { VoiceNote } from "./VoiceNote";
 
 const TRADES = ["PLUMBING", "ELECTRICAL", "HVAC", "APPLIANCE", "CARPENTRY", "PAINTING", "ROOFING", "PEST_CONTROL", "LOCKSMITH",
   "CLEANING", "LANDSCAPING", "GENERAL"];
@@ -63,6 +64,17 @@ export function ReportRepair({ onDone }: { onDone: () => void }) {
               ))}
             </select>
           </label>
+        )}
+        {assistant.data?.voice && chosen && (
+          <VoiceNote
+            propertyId={chosen}
+            onDraft={(d) => {
+              setTitle(d.title);
+              setDescription(d.description);
+              setCategory(d.trade);
+              setUrgency(d.urgency);
+            }}
+          />
         )}
         <label className="stack">
           What's wrong

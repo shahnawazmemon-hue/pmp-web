@@ -183,7 +183,11 @@ export function useSaveCost() {
 export function useMarkPaid() {
   const api = useApi();
   const done = useInvalidateHouse();
-  return useMutation({ mutationFn: (id: string) => api.post<HouseCost>(`/v1/house/costs/${id}/paid`, {}), onSuccess: done });
+  return useMutation({ mutationFn: (c: string | { id: string; paidOn: string }) =>
+      typeof c === "string"
+        ? api.post<HouseCost>(`/v1/house/costs/${c}/paid`, {})
+        : api.post<HouseCost>(`/v1/house/costs/${c.id}/paid`, { paidOn: c.paidOn }),
+    onSuccess: done });
 }
 
 export function useDeleteCost() {

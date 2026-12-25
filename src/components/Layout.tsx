@@ -44,6 +44,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
     items: [
       { to: "/vendors", name: "Vendors", icon: "vendors", staff: true },
       { to: "/bills", name: "Vendor bills", icon: "bills", staff: true },
+      { to: "/bank-statement", name: "Bank statement", icon: "reports", staff: true },
       { to: "/providers", name: "Providers", icon: "providers", platform: true },
       { to: "/verification-review", name: "Verification review", icon: "risk", platform: true },
     ],
@@ -66,6 +67,7 @@ const HOUSE_GROUPS: { title?: string; items: Item[] }[] = [
     items: [
       { to: "/house/costs", name: "Costs and bills", icon: "bills" },
       { to: "/house/tax", name: "Tax year", icon: "reports" },
+      { to: "/bank-statement", name: "Bank statement", icon: "reports", staff: true },
       { to: "/search-files", name: "Search files", icon: "reports", staff: true },
       { to: "/maintenance", name: "Repairs", icon: "maintenance", staff: true },
       { to: "/house/pros", name: "Find a pro", icon: "vendors" },
@@ -91,6 +93,7 @@ const PLACES: Record<string, [string, string]> = {
   "work-orders": ["Operations", "Maintenance"],
   vendors: ["Vendors", "Vendors"],
   bills: ["Vendors", "Vendor bills"],
+  "bank-statement": ["Vendors", "Bank statement"],
   providers: ["Vendors", "Providers"],
   team: ["Organization", "Team"],
   organizations: ["Organization", "New organization"],

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { UsagePanel } from "./UsagePanel";
+import { EnergyPanel } from "./EnergyPanel";
 import { useAssistant } from "../api/assistant";
 import {
   CATEGORIES,
@@ -55,6 +56,7 @@ export function HouseCostsPage() {
         </section>
       )}
       <UsagePanel />
+      <EnergyPanel />
       {canManage && houseId && <AddCost houseId={houseId} />}
       {canManage && !houseId && <p className="notice warn">Add your house first, from Home.</p>}
 
