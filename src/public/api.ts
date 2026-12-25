@@ -268,3 +268,21 @@ export function useMyScreeningReport(id: string, enabled: boolean) {
     staleTime: Infinity,
   });
 }
+
+export interface ListingBadges {
+  identityVerified: boolean;
+  ownerVerified: boolean;
+  licensedManager: boolean;
+}
+
+/** Whether whoever lists the home was verified: shown to visitors to help spot rental scams. */
+export function useListingBadges(unitId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["public", "listing", unitId, "verification"],
+    queryFn: () => api.get<ListingBadges>(`/v1/listings/${unitId}/verification`, undefined, PUBLIC),
+    enabled: !!unitId,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}

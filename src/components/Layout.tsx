@@ -44,12 +44,14 @@ const GROUPS: { title?: string; items: Item[] }[] = [
       { to: "/vendors", name: "Vendors", icon: "vendors", staff: true },
       { to: "/bills", name: "Vendor bills", icon: "bills", staff: true },
       { to: "/providers", name: "Providers", icon: "providers", platform: true },
+      { to: "/verification-review", name: "Verification review", icon: "risk", platform: true },
     ],
   },
   {
     title: "Organization",
     items: [
       { to: "/team", name: "Team", icon: "team", staff: true },
+      { to: "/verification", name: "Verification", icon: "risk", staff: true },
       { to: "/reports", name: "Reports", icon: "reports" },
     ],
   },
@@ -68,6 +70,7 @@ const HOUSE_GROUPS: { title?: string; items: Item[] }[] = [
       { to: "/house/pros", name: "Find a pro", icon: "vendors" },
       { to: "/bills", name: "Repair bills", icon: "bills", staff: true },
       { to: "/team", name: "Household", icon: "team", staff: true },
+      { to: "/verification", name: "Verification", icon: "risk", staff: true },
     ],
   },
 ];
