@@ -19,7 +19,7 @@ export function LateRentPage() {
       </label>
       {list.isLoading && <Loading />}
       {list.error && <ErrorBox error={list.error} />}
-      {list.data && list.data.length === 0 && <Empty title="Nobody looks behind" />}
+      {list.data && list.data.length === 0 && <Empty>Nobody looks behind on rent.</Empty>}
       {list.data && list.data.length > 0 && (
         <div className="stack">
           {list.data.map((r) => (
