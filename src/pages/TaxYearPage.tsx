@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTaxChecklist } from "../api/batch4";
 import { useApi } from "../api/ApiProvider";
 import { TAX_TAGS, categoryLabel, tagLabel, useTaxYear } from "../api/house";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, saveFile } from "../components/ui";
@@ -16,10 +17,12 @@ export function TaxYearPage() {
   const [error, setError] = useState<unknown>();
   const t = tax.data;
 
-  async function download() {
+  const checklist = useTaxChecklist(year);
+
+  async function download(what: "csv" | "pack" = "csv") {
     setError(undefined);
     try {
-      const { blob, filename } = await api.download(`/v1/house/tax-years/${year}/csv`);
+      const { blob, filename } = await api.download(`/v1/house/tax-years/${year}/${what}`);
       saveFile(blob, filename);
     } catch (e) {
       setError(e);
@@ -40,8 +43,11 @@ export function TaxYearPage() {
                 </option>
               ))}
             </select>{" "}
-            <button className="button" onClick={() => void download()}>
+            <button className="button" onClick={() => void download("csv")}>
               Download for my accountant (CSV)
+            </button>{" "}
+            <button className="button primary" onClick={() => void download("pack")}>
+              Tax-time pack (zip with receipts)
             </button>
           </>
         }
@@ -49,6 +55,16 @@ export function TaxYearPage() {
       {error != null && <ErrorBox error={error} />}
       {tax.isPending && <Loading what="the tax year" />}
       {tax.isError && <ErrorBox error={tax.error} />}
+      {checklist.data && checklist.data.checklist.length > 0 && (
+        <section className="panel" aria-labelledby="checklist-title">
+          <h2 id="checklist-title">Before you send it</h2>
+          <ul>
+            {checklist.data.checklist.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {t && (
         <>
           <section className="stats">

@@ -11,6 +11,7 @@ import { InspectionsPanel } from "./Inspections";
 import { AskAboutHome } from "./AskAboutHome";
 import { DepositPanel } from "./DepositPanel";
 import { PaymentPlanPanel } from "./PaymentPlanPanel";
+import { NoticeDrafter } from "./NoticeDrafter";
 
 export function LeasePage() {
   const { leaseId = "" } = useParams();
@@ -167,6 +168,13 @@ export function LeasePage() {
 
       {l.status === "ACTIVE" && (
         <PaymentPlanPanel leaseId={leaseId} currency={l.monthlyRent.currency} canManage={canManage} isTenant={!isStaff} />
+      )}
+
+      {canManage && l.status === "ACTIVE" && (
+        <section className="panel stack" aria-labelledby="notice-draft-title">
+          <h2 id="notice-draft-title">Draft a notice</h2>
+          <NoticeDrafter leaseId={leaseId} />
+        </section>
       )}
 
       {!isStaff && l.status === "ACTIVE" && <AskAboutHome leaseId={leaseId} propertyId={l.propertyId} unitId={l.unitId ?? undefined} />}

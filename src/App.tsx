@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useRef } from "react";
+import { DeadlinesPage } from "./pages/DeadlinesPage";
+import { SearchDocumentsPage } from "./pages/SearchDocumentsPage";
 import { LateRentPage } from "./pages/LateRentPage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate, RouterProvider, useParams } from "react-router";
@@ -139,6 +141,8 @@ function Routes() {
             { path: "reports", element: <ReportsPage /> },
             { path: "risk", element: <RiskPage /> },
             { path: "collections", element: <LateRentPage /> },
+            { path: "deadlines", element: <DeadlinesPage /> },
+            { path: "search-files", element: <SearchDocumentsPage /> },
             { path: "house/costs", element: <HouseCostsPage /> },
             { path: "house/tax", element: <TaxYearPage /> },
             { path: "house/pros", element: <ProsPage /> },
