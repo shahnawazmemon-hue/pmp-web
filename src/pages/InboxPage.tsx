@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useOrg } from "../org/OrgProvider";
+import { NotificationSettingsPanel } from "./NotificationSettingsPanel";
 import { SortedInbox } from "./SortedInbox";
 import { Translatable } from "../components/Translatable";
 import { consolePath, useInbox, useMarkRead, useUnread, type InboxMessage } from "../api/inbox";
@@ -15,6 +16,7 @@ export function InboxPage() {
   const navigate = useNavigate();
   const { isStaff } = useOrg();
   const [sorted, setSorted] = useState(false);
+  const [settings, setSettings] = useState(false);
 
   function open(message: InboxMessage) {
     if (!message.readAt) markRead.mutate(message.id);
@@ -29,6 +31,9 @@ export function InboxPage() {
         subtitle={unread.data ? `${unread.data} unread` : "All read"}
         actions={
           <>
+            <button className="button" aria-expanded={settings} onClick={() => setSettings(!settings)}>
+              Settings
+            </button>{" "}
             {isStaff && (
               <button className="button" onClick={() => setSorted(!sorted)}>
                 {sorted ? "Newest first" : "Sorted by urgency"}
@@ -42,6 +47,7 @@ export function InboxPage() {
           </>
         }
       />
+      {settings && <NotificationSettingsPanel />}
       {isStaff && sorted ? (
         <SortedInbox />
       ) : inbox.isPending ? (

@@ -3,7 +3,9 @@ import { Link } from "react-router";
 import { useAtRisk, useReminderDraft, type AtRisk } from "../api/batch3";
 import { useSendNotice } from "../api/notices";
 import { Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
+import { useOrg } from "../org/OrgProvider";
 import { label, money } from "../lib/format";
+import { LateFeeSettings } from "./LateFeeSettings";
 
 const LEVEL = { HIGH: "bad", MEDIUM: "warn", LOW: "" } as const;
 
@@ -11,9 +13,11 @@ const LEVEL = { HIGH: "bad", MEDIUM: "warn", LOW: "" } as const;
 export function LateRentPage() {
   const [all, setAll] = useState(false);
   const list = useAtRisk(all);
+  const { canManage } = useOrg();
   return (
     <>
       <PageHeader title="Late rent" subtitle="Who is behind or may fall behind, and why. Reach out early and kindly." />
+      {canManage && <LateFeeSettings />}
       <label className="row small">
         <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show every active lease
       </label>

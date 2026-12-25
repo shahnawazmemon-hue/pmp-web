@@ -1,8 +1,7 @@
 # Type-check, test and build on every push and pull request. On main: publish the image, sign it,
 # and point the LAN cluster at it (GitOps: Argo CD rolls it out from deploy/helm/pmp-web).
 #
-# Supply chain: run `pinact run` (brew install pinact) once to pin actions/setup-node to a full
-# commit SHA like the others; Dependabot then keeps every pin current.
+# Supply chain: every action is pinned to a full commit SHA; Dependabot keeps the pins current.
 name: CI
 
 on:
@@ -32,7 +31,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -111,6 +110,21 @@ jobs:
           build-args: OS_UPDATES=${{ steps.os.outputs.date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # The page is served with its security headers, and stored files only through signed links (403 before the
+      # store is even asked; 502 is this nginx trying to reach the made-up one)
+      - name: The image starts and guards the files
+        run: |
+          docker run -d --name web -p 8080:8080 -e PMP_FILES_UPSTREAM=http://127.0.0.1:9 pmp-web:scan
+          for _ in $(seq 1 20); do curl -fs http://localhost:8080/healthz > /dev/null && break; sleep 1; done
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          curl -fsI http://localhost:8080/ | grep -qi '^content-security-policy:'
+          test "$(code http://localhost:8080/)" = 200
+          test "$(code 'http://localhost:8080/pmp-documents/?list-type=2')" = 403
+          test "$(code -X DELETE 'http://localhost:8080/pmp-documents/a?X-Amz-Signature=0a')" = 403
+          test "$(code 'http://localhost:8080/pmp-documents/a?X-Amz-Signature=0a')" = 502
+          docker logs web 2>&1 | tail -5
+          docker rm -f web > /dev/null
 
       - name: Trivy (image vulnerabilities)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

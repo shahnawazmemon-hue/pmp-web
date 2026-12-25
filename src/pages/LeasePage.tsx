@@ -3,6 +3,8 @@ import { MyHomeGuide } from "./WelcomeGuide";
 import { Link, useParams } from "react-router";
 import { MakeReadyPanel } from "./MakeReadyPanel";
 import { RiskBadge } from "./RiskPage";
+import { LeaseActions } from "./LeaseActions";
+import { useWaiveFee } from "../api/leaseLife";
 import { useSignLease } from "../api/edits";
 import { useOrg } from "../org/OrgProvider";
 import { useCharges, useLease, useLeaseBalance, usePayments } from "../api/queries";
@@ -24,6 +26,7 @@ export function LeasePage() {
   const payments = usePayments(leaseId);
   const sign = useSignLease(leaseId);
   const { canManage, isStaff } = useOrg();
+  const waive = useWaiveFee(leaseId);
 
   if (lease.isPending) return <Loading what="the lease" />;
   if (lease.isError) return <ErrorBox error={lease.error} />;
@@ -119,13 +122,26 @@ export function LeasePage() {
                   <td className="num">{money(c.amount.amount, c.amount.currency)}</td>
                   <td className="num">{money(c.amountPaid.amount, c.amountPaid.currency)}</td>
                   <td>
-                    <StatusBadge status={c.status} />
+                    <StatusBadge status={c.status} />{" "}
+                    {canManage && c.kind === "LATE_FEE" && c.status === "OPEN" && (
+                      <button
+                        className="button small"
+                        disabled={waive.isPending}
+                        onClick={() => {
+                          const reason = window.prompt("Why is this fee waived? It is kept with the charge.")?.trim();
+                          if (reason) waive.mutate({ chargeId: c.id, reason: reason.slice(0, 500) });
+                        }}
+                      >
+                        Waive
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+        {waive.isError && <ErrorBox error={waive.error} />}
       </section>
 
       <section className="panel">
@@ -161,6 +177,8 @@ export function LeasePage() {
           </table>
         )}
       </section>
+
+      {l.status === "ACTIVE" && (canManage || !isStaff) && <LeaseActions key={`${l.id}-${l.moveOutDate}`} lease={l} canManage={canManage} />}
 
       <SignedLeasePanel leaseId={leaseId} parties={l.parties} canManage={canManage} />
 

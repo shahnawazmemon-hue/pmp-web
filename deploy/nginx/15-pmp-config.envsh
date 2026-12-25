@@ -25,6 +25,10 @@ if [ -n "${PMP_FILES_UPSTREAM:-}" ]; then
   esac
   cat > /tmp/pmp/files.conf <<CONF
 location /${PMP_FILES_BUCKET:-pmp-documents}/ {
+    # Only signed links, and only what they are for: fetching a file and sending one
+    if (\$args !~ "X-Amz-Signature=[0-9a-f]+") { return 403; }
+    limit_except GET PUT { deny all; }
+    add_header X-Content-Type-Options "nosniff" always;
     proxy_pass ${PMP_FILES_UPSTREAM%/};
     proxy_set_header Host \$http_host;
     proxy_http_version 1.1;
