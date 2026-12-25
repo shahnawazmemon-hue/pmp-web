@@ -33,6 +33,8 @@ const GROUPS: { title?: string; items: Item[] }[] = [
       { to: "/tour-requests", name: "Prospects", icon: "prospects", staff: true },
       { to: "/maintenance", name: "Maintenance", icon: "maintenance", staff: true },
       { to: "/collections", name: "Late rent", icon: "bills", staff: true },
+      { to: "/deadlines", name: "Deadlines", icon: "leases", staff: true },
+      { to: "/search-files", name: "Search files", icon: "reports", staff: true },
       { to: "/risk", name: "Fraud review", icon: "risk", staff: true },
     ],
   },
@@ -61,6 +63,7 @@ const HOUSE_GROUPS: { title?: string; items: Item[] }[] = [
     items: [
       { to: "/house/costs", name: "Costs and bills", icon: "bills" },
       { to: "/house/tax", name: "Tax year", icon: "reports" },
+      { to: "/search-files", name: "Search files", icon: "reports", staff: true },
       { to: "/maintenance", name: "Repairs", icon: "maintenance", staff: true },
       { to: "/house/pros", name: "Find a pro", icon: "vendors" },
       { to: "/bills", name: "Repair bills", icon: "bills", staff: true },
