@@ -1,3 +1,5 @@
+import { ExplainBill } from "./ExplainBill";
+import { MyHomeGuide } from "./WelcomeGuide";
 import { Link, useParams } from "react-router";
 import { MakeReadyPanel } from "./MakeReadyPanel";
 import { RiskBadge } from "./RiskPage";
@@ -93,6 +95,7 @@ export function LeasePage() {
         <h2>Charges</h2>
         {charges.isError && <ErrorBox error={charges.error} />}
         {charges.data && charges.data.length === 0 && <Empty>No charges yet.</Empty>}
+        {charges.data && charges.data.length > 0 && <ExplainBill leaseId={leaseId} />}
         {charges.data && charges.data.length > 0 && (
           <table>
             <thead>
@@ -181,6 +184,7 @@ export function LeasePage() {
         </section>
       )}
 
+      {!isStaff && l.status === "ACTIVE" && <MyHomeGuide leaseId={leaseId} />}
       {!isStaff && l.status === "ACTIVE" && <AskAboutHome leaseId={leaseId} propertyId={l.propertyId} unitId={l.unitId ?? undefined} />}
 
       {canManage && <NoticesPanel target={{ leaseId }} canSend={l.status !== "ENDED"} />}

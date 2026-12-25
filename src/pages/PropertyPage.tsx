@@ -1,3 +1,5 @@
+import { LeaseReviewPanel } from "./LeaseReviewPanel";
+import { WelcomeGuidePanel } from "./WelcomeGuide";
 import { useState } from "react";
 import { EquipmentPanel } from "./EquipmentPanel";
 import { Link, useParams } from "react-router";
@@ -124,6 +126,8 @@ export function PropertyPage() {
       {units.data && <ListingEditor property={p} units={units.data} canEdit={canManage} />}
       <HouseRulesPanel propertyId={propertyId} canManage={canManage} />
       <EquipmentPanel propertyId={propertyId} canEdit={canManage} />
+      {canManage && units.data && <WelcomeGuidePanel propertyId={propertyId} units={units.data} />}
+      {canManage && <LeaseReviewPanel propertyId={propertyId} />}
 
       <NoticesPanel target={{ propertyId }} canSend={canManage} />
 
