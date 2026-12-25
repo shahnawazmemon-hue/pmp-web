@@ -110,7 +110,7 @@ describe("DepositPanel", () => {
     expect(await screen.findByDisplayValue("Kitchen: burn mark on the counter")).toBeInTheDocument();
     expect(screen.getByText(/Ordinary wear, not deductible: Hall/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Preview" })).toBeDisabled();       // the kitchen has no cost yet
-    await userEvent.type(screen.getAllByLabelText("Amount")[0], "100");
+    await userEvent.type(screen.getAllByLabelText("Amount")[0]!, "100");
     await userEvent.click(screen.getByRole("button", { name: "Preview" }));
     expect(await screen.findByText("$150.00")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Issue statement" })).toBeEnabled());
