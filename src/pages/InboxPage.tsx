@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { Translatable } from "../components/Translatable";
 import { consolePath, useInbox, useMarkRead, useUnread, type InboxMessage } from "../api/inbox";
 import { Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { dateTime } from "../lib/format";
@@ -55,6 +56,11 @@ export function InboxPage() {
                     {path ? " ›" : ""}
                   </span>
                 </button>
+                {message.body && (
+                  <div className="inbox-translate">
+                    <Translatable text={`${message.title}\n${message.body}`} />
+                  </div>
+                )}
               </li>
             );
           })}

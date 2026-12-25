@@ -23,7 +23,7 @@ export function ProsPage() {
         title="Find a repair pro"
         subtitle="Verified pros who work near your house. Or just report a repair: it's offered to them for you."
         actions={
-          <Link className="button primary" to="/maintenance">
+          <Link className="button primary" to="/maintenance?report=1">
             Report a repair
           </Link>
         }

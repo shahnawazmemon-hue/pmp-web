@@ -68,7 +68,7 @@ export function useReportRepair() {
   const qc = useQueryClient();
   const key = useKey("service-requests");
   return useMutation({
-    mutationFn: (r: { propertyId: string; unitId?: string; leaseId: string; category: string; urgency: string; title: string; description?: string }) =>
+    mutationFn: (r: { propertyId: string; unitId?: string; leaseId?: string; category: string; urgency: string; title: string; description?: string }) =>
       api.post<{ id: string }>("/v1/service-requests", r),
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
   });
@@ -146,5 +146,80 @@ export function useIssueDeposit(leaseId: string) {
     onSuccess: (s) => {
       if (!s.preview) qc.setQueryData(key, s);
     },
+  });
+}
+
+// ---- repair help before a visit ----
+
+export interface FirstAidAdvice {
+  danger: boolean;
+  dangerAdvice?: string;
+  steps: string[];
+  oftenFixedWithoutVisit: boolean;
+  trade: string;
+  urgency: "EMERGENCY" | "URGENT" | "ROUTINE";
+}
+
+export function useFirstAid() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (b: { leaseId?: string; propertyId?: string; description: string; photos?: string[] }) =>
+      api.post<FirstAidAdvice>("/v1/assistant/first-aid", b),
+  });
+}
+
+// ---- translation ----
+
+export interface Translation {
+  text: string;
+  from?: string;
+  to: string;
+}
+
+export function useProfile() {
+  const api = useApi();
+  return useQuery({
+    queryKey: ["me", "profile"],
+    queryFn: () => api.get<{ intent?: string; language?: string }>("/v1/me/profile", undefined, { org: false }),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSetLanguage() {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (language: string | null) => api.put<{ language?: string }>("/v1/me/language", { language }),
+    onSuccess: (p) => qc.setQueryData(["me", "profile"], p),
+  });
+}
+
+/** The reader's language: the one they chose, else their browser's. */
+export function useMyLanguage(): string {
+  const profile = useProfile();
+  return profile.data?.language ?? (typeof navigator !== "undefined" ? navigator.language : "en");
+}
+
+export function useTranslate() {
+  const api = useApi();
+  return useMutation({ mutationFn: (b: { text: string; to: string }) => api.post<Translation>("/v1/assistant/translate", b) });
+}
+
+// ---- rent suggestion ----
+
+export interface RentSuggestion {
+  currency: string;
+  suggested?: number;
+  low?: number;
+  high?: number;
+  current?: number;
+  comparables: { unitId: string; title: string; bedrooms?: number; areaSqFt?: number; askingRent: number; distanceKm: number }[];
+  explanation: string;
+}
+
+export function useSuggestRent() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (b: { propertyId: string; unitId?: string }) => api.post<RentSuggestion>("/v1/assistant/suggest-rent", b),
   });
 }

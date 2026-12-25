@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Translatable } from "../components/Translatable";
 import { useJobMessages, useSendMessage, useTimeline, useTracking } from "../api/tracking";
 import { useAssistant } from "../api/assistant";
 import { useDraftMessage } from "../api/notices";
@@ -66,6 +67,7 @@ export function MessagesPanel({ job, canDraft = false }: { job: WorkOrder; canDr
           <li key={m.id} className={m.role === "STAFF" ? "mine" : ""}>
             <span className="who">{WHO[m.role]}</span>
             <p>{m.body}</p>
+            <Translatable text={m.body} />
             <time className="muted small">{dateTime(m.createdAt)}</time>
           </li>
         ))}
