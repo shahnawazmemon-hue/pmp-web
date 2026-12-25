@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAssistant } from "../api/assistant";
 import { useDraftMessage, useNotices, useSendNotice, type NoticeTarget } from "../api/notices";
+import { WordingCheckButton } from "../components/WordingCheck";
 import { Empty, ErrorBox } from "../components/ui";
 import { dateTime } from "../lib/format";
 
@@ -96,6 +97,7 @@ export function NoticesPanel({ target, canSend }: { target: NoticeTarget; canSen
             <textarea required rows={6} maxLength={4000} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
           {/\[[^\]]+\]/.test(body) && <p className="owed small">The message still has a [placeholder] to fill in.</p>}
+          <WordingCheckButton text={`${title}\n${body}`} kind="MESSAGE" />
           <label className="field-inline">
             <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> Urgent: send now,
             even at night (emergencies only)

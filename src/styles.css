@@ -476,3 +476,9 @@ tr.muted td { color: var(--muted); }
 .file-button { cursor: pointer; }
 .two-inline { display: grid; grid-template-columns: 2fr 1fr; gap: 0.4rem; }
 .filters label.inline { display: inline-flex; gap: 0.3rem; align-items: center; }
+
+/* The tenant assistant's conversation */
+.chat { display: grid; gap: 0.5rem; max-height: 28rem; overflow-y: auto; }
+.bubble { padding: 0.5rem 0.75rem; border-radius: var(--radius-small); background: var(--surface-2, #f4f4f4); max-width: 85%; }
+.bubble.mine { justify-self: end; background: var(--info-soft); }
+.bubble p { margin: 0; }

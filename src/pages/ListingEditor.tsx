@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useDocuments, useDownloadLink, useUpload } from "../api/queries";
 import { useAssistant, usePickCover, useWriteAdvert } from "../api/assistant";
+import { useCheckWording } from "../api/aiTools";
+import { WordingFindings } from "../components/WordingCheck";
 import {
   AMENITIES,
   PROPERTY_TYPES,
@@ -161,13 +163,27 @@ function AdvertForm({
   const [ask, setAsk] = useState("");
   const assistant = useAssistant();
   const write = useWriteAdvert(propertyId, unit.id);
+  const wording = useCheckWording("LISTING");
+  // Saving checks the wording first; with problems found, a second Save goes ahead anyway
+  const [checkedText, setCheckedText] = useState<string>();
   const draft = write.data;
   return (
     <form
       className="stack"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ listed: unit.listed, availableFrom: availableFrom || null, description: description.trim() || null });
+        const text = description.trim();
+        if (text && text !== (unit.description ?? "").trim() && checkedText !== text) {
+          setCheckedText(text);
+          wording.mutate(text, {
+            onSuccess: (c) => {
+              if (c.findings.length === 0) onSave({ listed: unit.listed, availableFrom: availableFrom || null, description: text });
+            },
+            onError: () => onSave({ listed: unit.listed, availableFrom: availableFrom || null, description: text }),
+          });
+          return;
+        }
+        onSave({ listed: unit.listed, availableFrom: availableFrom || null, description: text || null });
       }}
     >
       <strong>Advert for {unit.label}</strong>
@@ -219,9 +235,14 @@ function AdvertForm({
           )}
         </div>
       )}
+      {wording.data && checkedText === description.trim() && <WordingFindings check={wording.data} />}
       <div className="row">
-        <button className="button primary small" disabled={saving}>
-          Save advert
+        <button className="button primary small" disabled={saving || wording.isPending}>
+          {wording.isPending
+            ? "Checking wording…"
+            : wording.data?.findings.length && checkedText === description.trim()
+              ? "Save anyway"
+              : "Save advert"}
         </button>
         <button type="button" className="button small" onClick={onCancel}>
           Cancel

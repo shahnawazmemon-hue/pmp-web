@@ -8,6 +8,8 @@ import { date, dateTime, label, money } from "../lib/format";
 import { NoticesPanel } from "./Notices";
 import { SignedLeasePanel } from "./SignedLease";
 import { InspectionsPanel } from "./Inspections";
+import { AskAboutHome } from "./AskAboutHome";
+import { DepositPanel } from "./DepositPanel";
 
 export function LeasePage() {
   const { leaseId = "" } = useParams();
@@ -16,7 +18,7 @@ export function LeasePage() {
   const charges = useCharges(leaseId);
   const payments = usePayments(leaseId);
   const sign = useSignLease(leaseId);
-  const { canManage } = useOrg();
+  const { canManage, isStaff } = useOrg();
 
   if (lease.isPending) return <Loading what="the lease" />;
   if (lease.isError) return <ErrorBox error={lease.error} />;
@@ -157,6 +159,12 @@ export function LeasePage() {
       <SignedLeasePanel leaseId={leaseId} parties={l.parties} canManage={canManage} />
 
       {l.status !== "DRAFT" && <InspectionsPanel leaseId={leaseId} canManage={canManage} />}
+
+      {canManage && (l.status === "ENDED" || !!l.moveOutDate) && (
+        <DepositPanel leaseId={leaseId} currency={l.monthlyRent.currency} />
+      )}
+
+      {!isStaff && l.status === "ACTIVE" && <AskAboutHome leaseId={leaseId} propertyId={l.propertyId} unitId={l.unitId ?? undefined} />}
 
       {canManage && <NoticesPanel target={{ leaseId }} canSend={l.status !== "ENDED"} />}
     </>
