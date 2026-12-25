@@ -24,12 +24,12 @@ export interface LeaseDraft {
   model: string;
 }
 
-/** Whether an assistant is set up: the buttons that need one are shown only then. */
+/** Whether an assistant is set up, and whether it can hear: the buttons that need them are shown only then. */
 export function useAssistant() {
   const api = useApi();
   return useQuery({
     queryKey: useKey("assistant"),
-    queryFn: () => api.get<{ enabled: boolean }>("/v1/assistant"),
+    queryFn: () => api.get<{ enabled: boolean; voice?: boolean }>("/v1/assistant"),
     staleTime: 10 * 60_000,
   });
 }

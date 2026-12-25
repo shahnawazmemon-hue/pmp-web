@@ -5,27 +5,29 @@ import { useDelinquency, useIncomeStatement, useOwnerStatement, useRentRoll } fr
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge, saveFile } from "../components/ui";
 import { date, firstOfYear, money, moneyByCurrency, today } from "../lib/format";
+import { BudgetReport } from "./BudgetReport";
 import { OwnerLetterPanel } from "./OwnerLetterPanel";
 
-type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement";
+type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement" | "budget";
 
 const TITLES: Record<Report, string> = {
   "rent-roll": "Rent roll",
   delinquency: "Delinquency",
   "income-statement": "Income and expenses",
   "owner-statement": "Owner statement",
+  budget: "Budget",
 };
 
 export function ReportsPage() {
   const { isStaff, canManage } = useOrg();
   const available: Report[] = isStaff
-    ? ["rent-roll", "delinquency", "income-statement", "owner-statement"]
+    ? ["rent-roll", "delinquency", "income-statement", "owner-statement", "budget"]
     : ["owner-statement"];
   const [report, setReport] = useState<Report>(available[0]!);
 
   return (
     <>
-      <PageHeader title="Reports" subtitle="Each report downloads as CSV for a spreadsheet, or as PDF to print or send." />
+      <PageHeader title="Reports" subtitle="Reports download as CSV for a spreadsheet, or as PDF to print or send. The budget is a forecast to try out here." />
       {available.length > 1 && (
         <div className="segmented" role="tablist" aria-label="Report">
           {available.map((r) => (
@@ -39,6 +41,7 @@ export function ReportsPage() {
       {report === "delinquency" && <DelinquencyReport />}
       {report === "income-statement" && <IncomeReport />}
       {report === "owner-statement" && <OwnerReport />}
+      {report === "budget" && <BudgetReport />}
       {report === "owner-statement" && canManage && <OwnerLetterPanel currency="USD" />}
     </>
   );

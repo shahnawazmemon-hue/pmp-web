@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef } from "react";
+import { BankStatementPage } from "./pages/BankStatementPage";
 import { RepeatRepairsPage } from "./pages/RepeatRepairsPage";
 import { VerificationPage } from "./pages/VerificationPage";
 import { VerificationReviewPage } from "./pages/VerificationReviewPage";
@@ -142,6 +143,7 @@ function Routes() {
             { path: "bills", element: <BillsPage /> },
             { path: "providers", element: <ProvidersPage /> },
             { path: "reports", element: <ReportsPage /> },
+            { path: "bank-statement", element: <BankStatementPage /> },
             { path: "risk", element: <RiskPage /> },
             { path: "collections", element: <LateRentPage /> },
             { path: "deadlines", element: <DeadlinesPage /> },
