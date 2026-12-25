@@ -25,22 +25,33 @@ const TABS: Tab[] = [
   { key: "all", status: undefined, text: "All" },
 ];
 
+/** In a homeowner's own house nothing is approved: a repair waits only for them to choose who comes. */
+const HOUSE_TABS: Tab[] = [
+  { key: "waiting", status: "OPEN", text: "Choose who comes" },
+  { key: "assigned", status: "ASSIGNED", text: "With a pro" },
+  { key: "done", status: "COMPLETED", text: "Fixed" },
+  { key: "all", status: undefined, text: "All" },
+];
+
 export function MaintenancePage() {
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.key === params.get("tab")) ?? NEEDS_APPROVAL);
+  const { canManage, isStaff, org } = useOrg();
+  const household = org.kind === "HOUSEHOLD";
+  const tabs = household ? HOUSE_TABS : TABS;
+  const [tab, setTab] = useState<Tab>(() => tabs.find((t) => t.key === params.get("tab")) ?? tabs[0]!);
   const requests = useServiceRequests(tab.status, undefined, tab.approval);
   const places = usePropertyNames();
-  const { canManage } = useOrg();
+  const canReport = canManage || (household && isStaff);
   const [reporting, setReporting] = useState(params.get("report") === "1");
   const now = Date.now();
 
   return (
     <>
       <PageHeader
-        title="Maintenance"
-        subtitle="Problems reported by tenants and staff, newest first."
+        title={household ? "Repairs" : "Maintenance"}
+        subtitle={household ? "What needs fixing at your house, and who is on it." : "Problems reported by tenants and staff, newest first."}
         actions={
-          canManage && !reporting ? (
+          canReport && !reporting ? (
             <button className="button primary" onClick={() => setReporting(true)}>
               Report a repair
             </button>
@@ -49,7 +60,7 @@ export function MaintenancePage() {
       />
       {reporting && <ReportRepair onDone={() => setReporting(false)} />}
       <div className="segmented" role="tablist" aria-label="Request status">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button key={t.text} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""}
                   onClick={() => setTab(t)}>
             {t.text}
@@ -68,7 +79,7 @@ export function MaintenancePage() {
                 <th>Property</th>
                 <th>Urgency</th>
                 <th>Reported</th>
-                <th>Dispatch by</th>
+                {!household && <th>Dispatch by</th>}
                 <th>Status</th>
               </tr>
             </thead>
@@ -86,10 +97,12 @@ export function MaintenancePage() {
                       <span className={r.urgency === "EMERGENCY" ? "owed" : ""}>{label(r.urgency)}</span>
                     </td>
                     <td>{dateTime(r.createdAt)}</td>
-                    <td className={late ? "owed" : ""}>
-                      {r.status === "OPEN" ? dateTime(r.dispatchDueAt) : "—"}
-                      {r.escalated && <div className="small">Escalated</div>}
-                    </td>
+                    {!household && (
+                      <td className={late ? "owed" : ""}>
+                        {r.status === "OPEN" ? dateTime(r.dispatchDueAt) : "—"}
+                        {r.escalated && <div className="small">Escalated</div>}
+                      </td>
+                    )}
                     <td>
                       {r.approval === "PENDING" ? <span className="badge warn">Needs approval</span> : <StatusBadge status={r.status} />}
                     </td>

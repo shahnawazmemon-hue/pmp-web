@@ -19,10 +19,14 @@ const TABS: Array<{ status: BillStatus | undefined; text: string }> = [
 ];
 
 export function BillsPage() {
+  const { org } = useOrg();
+  // A homeowner has nobody to approve their own bills for: they pay them, or refuse
+  const household = org.kind === "HOUSEHOLD";
+  const tabs = household ? TABS.filter((t) => t.status !== "PENDING_APPROVAL") : TABS;
   const [params] = useSearchParams();
   const asked = params.get("status");
   const [status, setStatus] = useState<BillStatus | undefined>(() =>
-    asked === "ALL" ? undefined : (TABS.find((t) => t.status === asked)?.status ?? "PENDING_APPROVAL"));
+    asked === "ALL" ? undefined : (tabs.find((t) => t.status === asked)?.status ?? tabs[0]!.status));
   const bills = useBills(status);
   // One question for the whole list: which of these bills look wrong
   const flags = useRiskFlags({ status: "OPEN", subjectType: "BILL" });
@@ -31,11 +35,15 @@ export function BillsPage() {
   return (
     <>
       <PageHeader
-        title="Vendor bills"
-        subtitle="Invoices from completed work orders. Approve them, then pay through the app or record a payment made another way."
+        title={household ? "Repair bills" : "Vendor bills"}
+        subtitle={
+          household
+            ? "From the pros who did your repairs. Pay through the app, or record a payment made another way."
+            : "Invoices from completed work orders. Approve them, then pay through the app or record a payment made another way."
+        }
       />
       <div className="segmented" role="tablist" aria-label="Bill status">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.text}
             role="tab"

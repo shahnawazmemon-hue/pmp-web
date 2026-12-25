@@ -424,8 +424,9 @@ export interface Vendor {
   baseLatitude: number;
   baseLongitude: number;
   serviceRadiusKm: number;
-  licenseExpiresOn: IsoDate;
-  insuranceExpiresOn: IsoDate;
+  /** Not known for someone a homeowner added themselves. */
+  licenseExpiresOn?: IsoDate | null;
+  insuranceExpiresOn?: IsoDate | null;
   rating: number | null;
   ratingCount: number;
   active: boolean;
@@ -519,8 +520,8 @@ export interface VendorInput {
   baseLatitude: number;
   baseLongitude: number;
   serviceRadiusKm: number;
-  licenseExpiresOn: IsoDate;
-  insuranceExpiresOn: IsoDate;
+  licenseExpiresOn?: IsoDate;
+  insuranceExpiresOn?: IsoDate;
   active?: boolean;
 }
 

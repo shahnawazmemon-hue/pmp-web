@@ -70,7 +70,7 @@ const HOUSE_GROUPS: { title?: string; items: Item[] }[] = [
       { to: "/bank-statement", name: "Bank statement", icon: "reports", staff: true },
       { to: "/search-files", name: "Search files", icon: "reports", staff: true },
       { to: "/maintenance", name: "Repairs", icon: "maintenance", staff: true },
-      { to: "/house/pros", name: "Find a pro", icon: "vendors" },
+      { to: "/house/pros", name: "Repair pros", icon: "vendors" },
       { to: "/bills", name: "Repair bills", icon: "bills", staff: true },
       { to: "/team", name: "Household", icon: "team", staff: true },
       { to: "/verification", name: "Verification", icon: "risk", staff: true },

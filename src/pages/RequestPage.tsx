@@ -8,6 +8,7 @@ import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { dateTime, label, money } from "../lib/format";
 import { ApprovalPanel } from "./ApprovalPanel";
+import { ChoosePro, TakeBack } from "./ChoosePro";
 import { AssessmentPanel } from "./AssessmentPanel";
 import { activeJob } from "../api/tracking";
 import { MessagesPanel, TimelinePanel, VisitPanel } from "./FollowPanels";
@@ -17,7 +18,9 @@ import { JobCheckPanel } from "./JobCheckPanel";
 
 export function RequestPage() {
   const { requestId = "" } = useParams();
-  const { canManage, isStaff } = useOrg();
+  const { canManage, isStaff, org } = useOrg();
+  // A homeowner's own house: nothing to approve, and they choose who comes
+  const household = org.kind === "HOUSEHOLD";
   const request = useServiceRequest(requestId);
   const orders = useWorkOrders(requestId);
   const job = activeJob(orders.data);
@@ -51,12 +54,14 @@ export function RequestPage() {
         <p>{r.description || <span className="muted">No description.</span>}</p>
         <p className="muted small">
           {dateTime(r.createdAt)} by <span className="mono">{r.reportedBy}</span>
-          {r.status === "OPEN" && <> · dispatch by {dateTime(r.dispatchDueAt)}</>}
+          {r.status === "OPEN" && !household && <> · dispatch by {dateTime(r.dispatchDueAt)}</>}
           {r.escalated && <> · escalated</>}
         </p>
       </section>
 
-      {isStaff && <ApprovalPanel request={r} canDecide={canManage} />}
+      {household && canManage && r.status === "OPEN" && <ChoosePro request={r} orders={orders.data ?? []} />}
+
+      {isStaff && !household && <ApprovalPanel request={r} canDecide={canManage} />}
 
       {isStaff && <AssessmentPanel requestId={r.id} canAsk={isStaff} />}
 
@@ -65,9 +70,9 @@ export function RequestPage() {
       {canManage && <QuoteCompare requestId={r.id} />}
 
       <section className="panel">
-        <h2>Work orders</h2>
+        <h2>{household ? "Who has it" : "Work orders"}</h2>
         {orders.isError && <ErrorBox error={orders.error} />}
-        {orders.data && orders.data.length === 0 && <Empty>No vendor yet.</Empty>}
+        {orders.data && orders.data.length === 0 && <Empty>{household ? "Nobody yet." : "No vendor yet."}</Empty>}
         {orders.data && orders.data.filter((w) => w.status === "OFFERED" && w.autoOffered).length > 1 && (
           <p className="muted small">Offered to several nearby vendors at once: the first to accept gets the job.</p>
         )}
@@ -75,7 +80,7 @@ export function RequestPage() {
           <table>
             <thead>
               <tr>
-                <th>Vendor</th>
+                <th>{household ? "Pro" : "Vendor"}</th>
                 <th>Offered</th>
                 <th className="num">Quote</th>
                 <th className="num">Invoice</th>
@@ -92,7 +97,7 @@ export function RequestPage() {
                     {w.autoOffered && (
                       <div className="muted small">
                         Automatic{w.status === "OFFERED" && w.answerBy && <> · answer by {dateTime(w.answerBy)}</>}
-                        {w.status === "WITHDRAWN" && <> · another vendor accepted first</>}
+                        {w.status === "WITHDRAWN" && <> · no longer theirs</>}
                       </div>
                     )}
                   </td>
@@ -112,7 +117,8 @@ export function RequestPage() {
         )}
       </section>
 
-      {canManage && r.status === "OPEN" && <AssignVendor requestId={r.id} />}
+      {canManage && <TakeBack requestId={r.id} orders={orders.data ?? []} household={household} />}
+      {canManage && !household && r.status === "OPEN" && <AssignVendor requestId={r.id} />}
 
       {canManage && job && <JobCheckPanel job={job} />}
       {job && <VisitPanel job={job} />}
