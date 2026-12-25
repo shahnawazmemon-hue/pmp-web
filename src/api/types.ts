@@ -374,7 +374,8 @@ export interface Rating {
 }
 
 export type DocumentOwner = "PROPERTY" | "LEASE" | "SERVICE_REQUEST" | "WORK_ORDER";
-export type DocumentKind = "PHOTO" | "VIDEO" | "FLOOR_PLAN" | "LEASE_AGREEMENT" | "INVOICE" | "INSPECTION_REPORT" | "RECEIPT" | "OTHER";
+export type DocumentKind =
+  | "PHOTO" | "VIDEO" | "FLOOR_PLAN" | "LEASE_AGREEMENT" | "INVOICE" | "INSPECTION_REPORT" | "RECEIPT" | "CERTIFICATE" | "HOUSE_RULES" | "OTHER";
 
 export interface DocumentView {
   id: Uuid;
