@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EquipmentPanel } from "./EquipmentPanel";
 import { Link, useParams } from "react-router";
 import { HouseRulesPanel } from "./HouseRulesPanel";
 import { useOccupancy, useOwners, useProperty, useSetOwners, useUnits } from "../api/queries";
@@ -122,6 +123,7 @@ export function PropertyPage() {
 
       {units.data && <ListingEditor property={p} units={units.data} canEdit={canManage} />}
       <HouseRulesPanel propertyId={propertyId} canManage={canManage} />
+      <EquipmentPanel propertyId={propertyId} canEdit={canManage} />
 
       <NoticesPanel target={{ propertyId }} canSend={canManage} />
 

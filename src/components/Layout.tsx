@@ -32,6 +32,7 @@ const GROUPS: { title?: string; items: Item[] }[] = [
       { to: "/leases", name: "Leases", icon: "leases", staff: true },
       { to: "/tour-requests", name: "Prospects", icon: "prospects", staff: true },
       { to: "/maintenance", name: "Maintenance", icon: "maintenance", staff: true },
+      { to: "/collections", name: "Late rent", icon: "bills", staff: true },
       { to: "/risk", name: "Fraud review", icon: "risk", staff: true },
     ],
   },

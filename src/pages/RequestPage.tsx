@@ -10,6 +10,7 @@ import { AssessmentPanel } from "./AssessmentPanel";
 import { activeJob } from "../api/tracking";
 import { MessagesPanel, TimelinePanel, VisitPanel } from "./FollowPanels";
 import { JobRating, RequestPhotos } from "./RequestExtras";
+import { QuoteCompare } from "./QuoteCompare";
 import { JobCheckPanel } from "./JobCheckPanel";
 
 export function RequestPage() {
@@ -58,6 +59,7 @@ export function RequestPage() {
       {isStaff && <AssessmentPanel requestId={r.id} canAsk={isStaff} />}
 
       <RequestPhotos requestId={r.id} canAdd={isStaff} />
+      {canManage && <QuoteCompare requestId={r.id} />}
 
       <section className="panel">
         <h2>Work orders</h2>

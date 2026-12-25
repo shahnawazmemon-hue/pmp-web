@@ -10,6 +10,7 @@ import { SignedLeasePanel } from "./SignedLease";
 import { InspectionsPanel } from "./Inspections";
 import { AskAboutHome } from "./AskAboutHome";
 import { DepositPanel } from "./DepositPanel";
+import { PaymentPlanPanel } from "./PaymentPlanPanel";
 
 export function LeasePage() {
   const { leaseId = "" } = useParams();
@@ -162,6 +163,10 @@ export function LeasePage() {
 
       {canManage && (l.status === "ENDED" || !!l.moveOutDate) && (
         <DepositPanel leaseId={leaseId} currency={l.monthlyRent.currency} />
+      )}
+
+      {l.status === "ACTIVE" && (
+        <PaymentPlanPanel leaseId={leaseId} currency={l.monthlyRent.currency} canManage={canManage} isTenant={!isStaff} />
       )}
 
       {!isStaff && l.status === "ACTIVE" && <AskAboutHome leaseId={leaseId} propertyId={l.propertyId} unitId={l.unitId ?? undefined} />}

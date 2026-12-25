@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef } from "react";
+import { LateRentPage } from "./pages/LateRentPage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate, RouterProvider, useParams } from "react-router";
 import { AuthProvider, useAuth } from "react-oidc-context";
@@ -137,6 +138,7 @@ function Routes() {
             { path: "providers", element: <ProvidersPage /> },
             { path: "reports", element: <ReportsPage /> },
             { path: "risk", element: <RiskPage /> },
+            { path: "collections", element: <LateRentPage /> },
             { path: "house/costs", element: <HouseCostsPage /> },
             { path: "house/tax", element: <TaxYearPage /> },
             { path: "house/pros", element: <ProsPage /> },
