@@ -1,3 +1,4 @@
+import { PhotoCoach } from "./PhotoCoach";
 import { useEffect, useState } from "react";
 import { useDocuments, useDownloadLink, useUpload } from "../api/queries";
 import { useAssistant, usePickCover, useWriteAdvert } from "../api/assistant";
@@ -447,6 +448,21 @@ function Gallery({ propertyId, units, canEdit }: { propertyId: string; units: Un
         </div>
       )}
       {cover.isError && <ErrorBox error={cover.error} />}
+      {canEdit && assistant.data?.enabled && photos >= 1 && (
+        <PhotoCoach
+          propertyId={propertyId}
+          names={new Map([...docs].map(([id, d]) => [id, d.fileName]))}
+          blocked={dirty}
+          onOrder={(order) => {
+            // The photos in the suggested order, in the places photos had; videos and plans stay where they are
+            const rank = new Map(order.map((id, i) => [id, i]));
+            const sorted = items
+              .filter((it) => it.kind === "PHOTO")
+              .sort((a, b) => (rank.get(a.documentId) ?? order.length) - (rank.get(b.documentId) ?? order.length));
+            setItems(items.map((it) => (it.kind === "PHOTO" ? sorted.shift()! : it)));
+          }}
+        />
+      )}
       {items.length === 0 && <Empty>Nothing in the gallery yet.</Empty>}
       <ol className="gallery-editor">
         {items.map((item, i) => (

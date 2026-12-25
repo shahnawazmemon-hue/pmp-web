@@ -1,3 +1,4 @@
+import { useVendorAdvice } from "../api/batch6";
 import { useState } from "react";
 import { ClaimPanel } from "./ClaimPanel";
 import { RiskBadge } from "./RiskPage";
@@ -124,7 +125,9 @@ export function RequestPage() {
 export function AssignVendor({ requestId }: { requestId: string }) {
   const matches = useVendorMatches(requestId, true);
   const assign = useAssign(requestId);
+  const advice = useVendorAdvice(requestId);
   const [quote, setQuote] = useState("");
+  const usual = new Map(advice.data?.options.map((o) => [o.vendorId, o]));
 
   return (
     <section className="panel">
@@ -144,6 +147,19 @@ export function AssignVendor({ requestId }: { requestId: string }) {
       {assign.isError && <ErrorBox error={assign.error} />}
       {matches.data && matches.data.length === 0 && <Empty>No vendor can take this job. Add one with this trade.</Empty>}
       {matches.data && matches.data.length > 0 && (
+        <div className="stack">
+          {!advice.data && (
+            <div className="row">
+              <button className="button small" disabled={advice.isPending} onClick={() => advice.mutate()}>
+                {advice.isPending ? "Comparing…" : "Compare prices and explain"}
+              </button>
+            </div>
+          )}
+          {advice.error && <ErrorBox error={advice.error} />}
+          {advice.data && <p role="status">{advice.data.why}</p>}
+        </div>
+      )}
+      {matches.data && matches.data.length > 0 && (
         <table>
           <tbody>
             {matches.data.map((m, i) => (
@@ -155,6 +171,14 @@ export function AssignVendor({ requestId }: { requestId: string }) {
                     <div className="muted small">{m.reasons.filter((r) => !r.endsWith(" km away")).join(" · ")}</div>
                   )}
                 </td>
+                {advice.data && (
+                  <td className="muted">
+                    {usual.get(m.vendor.id)?.typicalBill != null
+                      ? `Usually ${money(usual.get(m.vendor.id)!.typicalBill, advice.data.currency)}`
+                      : "Price not known"}
+                    {advice.data.cheaper === m.vendor.id && <span className="badge"> Cheaper</span>}
+                  </td>
+                )}
                 <td className="muted">{m.distanceKm.toFixed(1)} km</td>
                 <td className="muted">
                   {m.vendor.rating !== null ? `${m.vendor.rating} ★ (${m.vendor.ratingCount})` : "No ratings yet"}
