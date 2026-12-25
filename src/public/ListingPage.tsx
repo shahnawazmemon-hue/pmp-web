@@ -8,6 +8,7 @@ import {
   distance,
   useApply,
   useListing,
+  useAskListing,
   useListingBadges,
   useNearby,
   useRequestTour,
@@ -76,6 +77,7 @@ export function ListingPage() {
           <Location listing={l} />
         </div>
         <aside>
+          <AskListing unitId={l.id} />
           <TourForm unitId={l.id} />
           <ApplySection listing={l} />
         </aside>
@@ -381,5 +383,53 @@ function VerifiedBadges({ unitId }: { unitId: string }) {
       {b.licensedManager && <span className="badge good">✓ Licensed manager</span>}
       <span className="muted small">Checked by PMP. Never pay a deposit before you've seen the home.</span>
     </p>
+  );
+}
+
+/** Questions about the home, answered from the listing at any hour; anything else goes to the landlord. */
+function AskListing({ unitId }: { unitId: string }) {
+  const ask = useAskListing(unitId);
+  const [q, setQ] = useState("");
+  const [turns, setTurns] = useState<{ fromVisitor: boolean; text: string }[]>([]);
+  const [landlord, setLandlord] = useState(false);
+  if (ask.error instanceof ApiError && ask.error.status === 501) return null;
+  function send(e: FormEvent) {
+    e.preventDefault();
+    const question = q.trim();
+    if (!question) return;
+    const history = turns.slice(-6);
+    setTurns((t) => [...t, { fromVisitor: true, text: question }]);
+    setQ("");
+    ask.mutate(
+      { question, history },
+      {
+        onSuccess: (a) => {
+          setTurns((t) => [...t, { fromVisitor: false, text: a.answer }]);
+          setLandlord(a.askLandlord);
+        },
+      },
+    );
+  }
+  return (
+    <section className="ask-listing" aria-labelledby="ask-listing-title">
+      <h2 id="ask-listing-title">Questions about this home?</h2>
+      {turns.map((t, i) => (
+        <p key={i} className={t.fromVisitor ? "you" : "answer"}>
+          {t.fromVisitor ? <strong>You: </strong> : null}
+          {t.text}
+        </p>
+      ))}
+      {landlord && <p className="muted small">Ask the landlord in the tour request below.</p>}
+      <form onSubmit={send} className="row">
+        <input aria-label="Your question" maxLength={500} placeholder="Is parking included?" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className="button" disabled={ask.isPending || !q.trim()}>
+          {ask.isPending ? "…" : "Ask"}
+        </button>
+      </form>
+      {ask.error && !(ask.error instanceof ApiError && ask.error.status === 501) && (
+        <p className="muted small">{ask.error instanceof ApiError && ask.error.status === 429 ? "Too many questions for now; try later or ask in a tour request." : "Couldn't answer just now; ask in a tour request."}</p>
+      )}
+      <p className="muted small">Answered automatically from the listing; the landlord has the final word.</p>
+    </section>
   );
 }
