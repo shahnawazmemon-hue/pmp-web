@@ -286,3 +286,17 @@ export function useListingBadges(unitId: string | undefined) {
     retry: false,
   });
 }
+
+export interface ListingAnswer {
+  answer: string;
+  askLandlord: boolean;
+}
+
+/** A visitor's question about the home, answered from the listing (no sign-in). */
+export function useAskListing(unitId: string) {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (b: { question: string; history: { fromVisitor: boolean; text: string }[] }) =>
+      api.post<ListingAnswer>(`/v1/listings/${unitId}/questions`, b, undefined, PUBLIC),
+  });
+}

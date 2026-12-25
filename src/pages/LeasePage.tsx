@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { MakeReadyPanel } from "./MakeReadyPanel";
 import { RiskBadge } from "./RiskPage";
 import { useSignLease } from "../api/edits";
 import { useOrg } from "../org/OrgProvider";
@@ -163,7 +164,10 @@ export function LeasePage() {
       {l.status !== "DRAFT" && <InspectionsPanel leaseId={leaseId} canManage={canManage} />}
 
       {canManage && (l.status === "ENDED" || !!l.moveOutDate) && (
-        <DepositPanel leaseId={leaseId} currency={l.monthlyRent.currency} />
+        <>
+          <DepositPanel leaseId={leaseId} currency={l.monthlyRent.currency} />
+          <MakeReadyPanel leaseId={leaseId} />
+        </>
       )}
 
       {l.status === "ACTIVE" && (

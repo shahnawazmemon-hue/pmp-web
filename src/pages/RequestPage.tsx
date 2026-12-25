@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ClaimPanel } from "./ClaimPanel";
 import { RiskBadge } from "./RiskPage";
 import { Link, useParams } from "react-router";
 import { useAssign, usePropertyNames, useServiceRequest, useVendorMatches, useVendors, useWorkOrders } from "../api/queries";
@@ -59,6 +60,7 @@ export function RequestPage() {
       {isStaff && <AssessmentPanel requestId={r.id} canAsk={isStaff} />}
 
       <RequestPhotos requestId={r.id} canAdd={isStaff} />
+      {canManage && <ClaimPanel requestId={r.id} />}
       {canManage && <QuoteCompare requestId={r.id} />}
 
       <section className="panel">

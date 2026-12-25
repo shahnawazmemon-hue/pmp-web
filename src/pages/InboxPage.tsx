@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useOrg } from "../org/OrgProvider";
+import { SortedInbox } from "./SortedInbox";
 import { Translatable } from "../components/Translatable";
 import { consolePath, useInbox, useMarkRead, useUnread, type InboxMessage } from "../api/inbox";
 import { Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
@@ -10,6 +13,8 @@ export function InboxPage() {
   const unread = useUnread();
   const markRead = useMarkRead();
   const navigate = useNavigate();
+  const { isStaff } = useOrg();
+  const [sorted, setSorted] = useState(false);
 
   function open(message: InboxMessage) {
     if (!message.readAt) markRead.mutate(message.id);
@@ -23,14 +28,23 @@ export function InboxPage() {
         title="Inbox"
         subtitle={unread.data ? `${unread.data} unread` : "All read"}
         actions={
-          unread.data ? (
+          <>
+            {isStaff && (
+              <button className="button" onClick={() => setSorted(!sorted)}>
+                {sorted ? "Newest first" : "Sorted by urgency"}
+              </button>
+            )}{" "}
+            {unread.data ? (
             <button className="button" onClick={() => markRead.mutate(undefined)} disabled={markRead.isPending}>
               Mark all read
             </button>
-          ) : undefined
+            ) : null}
+          </>
         }
       />
-      {inbox.isPending ? (
+      {isStaff && sorted ? (
+        <SortedInbox />
+      ) : inbox.isPending ? (
         <Loading what="messages" />
       ) : inbox.isError ? (
         <ErrorBox error={inbox.error} onRetry={() => void inbox.refetch()} />
