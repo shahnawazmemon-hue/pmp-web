@@ -8,6 +8,7 @@ import {
   distance,
   useApply,
   useListing,
+  useListingBadges,
   useNearby,
   useRequestTour,
   type Listing,
@@ -61,6 +62,7 @@ export function ListingPage() {
           <span className="muted">/month</span>
         </div>
       </header>
+      <VerifiedBadges unitId={l.id} />
       <Gallery media={l.media} />
       <div className="listing-columns">
         <div>
@@ -365,5 +367,19 @@ function ApplySection({ listing: l }: { listing: Listing }) {
         </button>
       </form>
     </section>
+  );
+}
+
+/** Verified facts about whoever lists the home; nothing shows when there are none. */
+function VerifiedBadges({ unitId }: { unitId: string }) {
+  const b = useListingBadges(unitId).data;
+  if (!b || !(b.identityVerified || b.ownerVerified || b.licensedManager)) return null;
+  return (
+    <p className="row wrap" aria-label="Verified">
+      {b.ownerVerified && <span className="badge good">✓ Owner verified</span>}
+      {b.identityVerified && <span className="badge good">✓ Identity verified</span>}
+      {b.licensedManager && <span className="badge good">✓ Licensed manager</span>}
+      <span className="muted small">Checked by PMP. Never pay a deposit before you've seen the home.</span>
+    </p>
   );
 }
