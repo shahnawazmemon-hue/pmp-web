@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { usePropertyNames, useServiceRequests } from "../api/queries";
+import { useOrg } from "../org/OrgProvider";
+import { ReportRepair } from "./ReportRepair";
 import type { Approval, RequestStatus } from "../api/types";
 import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components/ui";
 import { dateTime, label } from "../lib/format";
@@ -28,11 +30,24 @@ export function MaintenancePage() {
   const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.key === params.get("tab")) ?? NEEDS_APPROVAL);
   const requests = useServiceRequests(tab.status, undefined, tab.approval);
   const places = usePropertyNames();
+  const { canManage } = useOrg();
+  const [reporting, setReporting] = useState(params.get("report") === "1");
   const now = Date.now();
 
   return (
     <>
-      <PageHeader title="Maintenance" subtitle="Problems reported by tenants and staff, newest first." />
+      <PageHeader
+        title="Maintenance"
+        subtitle="Problems reported by tenants and staff, newest first."
+        actions={
+          canManage && !reporting ? (
+            <button className="button primary" onClick={() => setReporting(true)}>
+              Report a repair
+            </button>
+          ) : undefined
+        }
+      />
+      {reporting && <ReportRepair onDone={() => setReporting(false)} />}
       <div className="segmented" role="tablist" aria-label="Request status">
         {TABS.map((t) => (
           <button key={t.text} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""}

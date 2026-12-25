@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAssistant } from "../api/assistant";
 import { useDraftMessage, useNotices, useSendNotice, type NoticeTarget } from "../api/notices";
 import { WordingCheckButton } from "../components/WordingCheck";
+import { Translatable } from "../components/Translatable";
 import { Empty, ErrorBox } from "../components/ui";
 import { dateTime } from "../lib/format";
 
@@ -137,6 +138,7 @@ export function NoticesPanel({ target, canSend }: { target: NoticeTarget; canSen
                   </span>
                 </summary>
                 <p className="pre">{n.body}</p>
+                <Translatable text={n.body} />
               </details>
             </li>
           ))}

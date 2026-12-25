@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LanguagePicker } from "./Translatable";
 import { useRiskCounts } from "../api/risk";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "react-oidc-context";
@@ -159,6 +160,7 @@ export function Layout() {
             <strong>{name}</strong>
             <span className="muted">{label(org.role)}</span>
           </span>
+          <LanguagePicker />
           <button
             className="button small"
             aria-label="Sign out"

@@ -482,3 +482,9 @@ tr.muted td { color: var(--muted); }
 .bubble { padding: 0.5rem 0.75rem; border-radius: var(--radius-small); background: var(--surface-2, #f4f4f4); max-width: 85%; }
 .bubble.mine { justify-self: end; background: var(--info-soft); }
 .bubble p { margin: 0; }
+
+/* Translations and the language picker */
+.translatable { display: block; margin-top: 0.2rem; }
+.translation { display: block; padding: 0.3rem 0.5rem; border-left: 2px solid var(--info); background: var(--info-soft); }
+.inbox-translate { padding: 0 1rem 0.5rem 2.25rem; }
+.language-picker select { max-width: 9rem; font-size: 0.8rem; }
