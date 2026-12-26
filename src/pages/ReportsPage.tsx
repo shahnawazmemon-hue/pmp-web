@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useApi } from "../api/ApiProvider";
 import { useDelinquency, useIncomeStatement, useOwnerStatement, useRentRoll } from "../api/queries";
 import { useOrg } from "../org/OrgProvider";
-import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge, saveFile } from "../components/ui";
+import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, firstOfYear, money, moneyByCurrency, today } from "../lib/format";
 import { BudgetReport } from "./BudgetReport";
+import { Downloads } from "./Downloads";
 import { OwnerLetterPanel } from "./OwnerLetterPanel";
+import { ScheduleEReport, Vendor1099Report } from "./TaxReports";
 
-type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement" | "budget";
+type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement" | "budget" | "schedule-e" | "vendor-1099";
 
 const TITLES: Record<Report, string> = {
   "rent-roll": "Rent roll",
@@ -16,13 +17,15 @@ const TITLES: Record<Report, string> = {
   "income-statement": "Income and expenses",
   "owner-statement": "Owner statement",
   budget: "Budget",
+  "schedule-e": "Taxes: Schedule E",
+  "vendor-1099": "Taxes: 1099s",
 };
 
 export function ReportsPage() {
   const { isStaff, canManage } = useOrg();
   const available: Report[] = isStaff
-    ? ["rent-roll", "delinquency", "income-statement", "owner-statement", "budget"]
-    : ["owner-statement"];
+    ? ["rent-roll", "delinquency", "income-statement", "owner-statement", "budget", "schedule-e", "vendor-1099"]
+    : ["owner-statement", "schedule-e"];
   const [report, setReport] = useState<Report>(available[0]!);
 
   return (
@@ -42,37 +45,10 @@ export function ReportsPage() {
       {report === "income-statement" && <IncomeReport />}
       {report === "owner-statement" && <OwnerReport />}
       {report === "budget" && <BudgetReport />}
+      {report === "schedule-e" && <ScheduleEReport />}
+      {report === "vendor-1099" && <Vendor1099Report />}
       {report === "owner-statement" && canManage && <OwnerLetterPanel currency="USD" />}
     </>
-  );
-}
-
-function Downloads({ path, query }: { path: string; query: Record<string, string | undefined> }) {
-  const api = useApi();
-  const [error, setError] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
-  const get = async (format: "csv" | "pdf") => {
-    setBusy(true);
-    setError(null);
-    try {
-      const { blob, filename } = await api.download(`/v1/reports/${path}`, { ...query, format });
-      saveFile(blob, filename);
-    } catch (e) {
-      setError(e);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <span className="downloads">
-      <button className="button small" disabled={busy} onClick={() => void get("csv")}>
-        CSV
-      </button>
-      <button className="button small" disabled={busy} onClick={() => void get("pdf")}>
-        PDF
-      </button>
-      {error !== null && <ErrorBox error={error} />}
-    </span>
   );
 }
 

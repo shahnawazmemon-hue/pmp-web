@@ -216,7 +216,7 @@ function RejectForm({ busy, onSubmit }: { busy: boolean; onSubmit: (reason: stri
   );
 }
 
-type Manual = "CHECK" | "BANK_TRANSFER" | "CASH" | "OTHER";
+type Manual = "CHECK" | "BANK_TRANSFER" | "CASH" | "CARD" | "OTHER";
 
 function RecordPaymentForm({
   busy,
@@ -239,6 +239,7 @@ function RecordPaymentForm({
       <select aria-label="How it was paid" value={method} onChange={(e) => setMethod(e.target.value as Manual)}>
         <option value="CHECK">Check</option>
         <option value="BANK_TRANSFER">Bank transfer</option>
+        <option value="CARD">Card, or PayPal/Venmo business</option>
         <option value="CASH">Cash</option>
         <option value="OTHER">Other</option>
       </select>
