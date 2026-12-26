@@ -178,7 +178,7 @@ export interface Payment {
 // ---- vendor bills ----
 
 export type BillStatus = "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "PAYING" | "PAID";
-export type BillPaymentMethod = "PAYOUT" | "CHECK" | "BANK_TRANSFER" | "CASH" | "OTHER";
+export type BillPaymentMethod = "PAYOUT" | "CHECK" | "BANK_TRANSFER" | "CASH" | "CARD" | "OTHER";
 
 export interface Bill {
   id: Uuid;
