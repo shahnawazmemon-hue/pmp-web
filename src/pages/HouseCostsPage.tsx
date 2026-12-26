@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { BillParts, blankParts, partsTotal, savedParts, toRows, type PartRow } from "./BillParts";
+import { Fragment, useState } from "react";
+import { SavedParts } from "./SavedParts";
+import { BillParts, blankParts, partsTotal, readingSaid, savedParts, toRows, type PartRow } from "./BillParts";
 import { UsagePanel } from "./UsagePanel";
 import { EnergyPanel } from "./EnergyPanel";
 import { useAssistant } from "../api/assistant";
@@ -14,6 +15,7 @@ import {
   useHouseCosts,
   useHouseSummary,
   useMarkPaid,
+  useReadBillParts,
   useReadHouseBill,
   useRecurring,
   useSaveCost,
@@ -108,6 +110,8 @@ export function years(): number[] {
 function CostTable({ costs, canManage }: { costs: HouseCost[]; canManage: boolean }) {
   const paid = useMarkPaid();
   const remove = useDeleteCost();
+  const assistant = useAssistant();
+  const [parting, setParting] = useState<string>();
   return (
     <table>
       <thead>
@@ -123,7 +127,8 @@ function CostTable({ costs, canManage }: { costs: HouseCost[]; canManage: boolea
       </thead>
       <tbody>
         {costs.map((c) => (
-          <tr key={c.id}>
+          <Fragment key={c.id}>
+          <tr>
             <td>{date(c.billDate)}</td>
             <td>
               {categoryLabel(c.category)}
@@ -165,6 +170,11 @@ function CostTable({ costs, canManage }: { costs: HouseCost[]; canManage: boolea
                     Mark paid
                   </button>
                 )}
+                {c.category === "UTILITIES" && (
+                  <button className="button small" onClick={() => setParting(parting === c.id ? undefined : c.id)}>
+                    {c.parts?.length ? "Edit its lines" : "Fill in its lines"}
+                  </button>
+                )}
                 {c.source !== "REPAIR" && (
                   <button
                     className="button small"
@@ -179,6 +189,14 @@ function CostTable({ costs, canManage }: { costs: HouseCost[]; canManage: boolea
               </td>
             )}
           </tr>
+          {parting === c.id && (
+            <tr className="subrow">
+              <td colSpan={7}>
+                <SavedParts cost={c} canRead={assistant.data?.enabled ?? false} onDone={() => setParting(undefined)} />
+              </td>
+            </tr>
+          )}
+          </Fragment>
         ))}
       </tbody>
     </table>
@@ -211,6 +229,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
   const assistant = useAssistant();
   const read = useReadHouseBill(houseId, wait);
   const attach = useAttachReceipt(houseId, wait);
+  const readParts = useReadBillParts();
   const save = useSaveCost();
   const [form, setForm] = useState<Form>(BLANK);
   const [documentId, setDocumentId] = useState<string>();
@@ -224,8 +243,25 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
   const combined = form.category === "UTILITIES";
   const tooMuch = combined && Number(form.amount) > 0 && partsTotal(parts) > Number(form.amount);
 
+  /** The assistant reads only the lines, from the bill already kept. */
+  const fillParts = (id: string) =>
+    readParts.mutate(id, { onSuccess: (found) => found.parts.length > 0 && setParts(toRows(found.parts)) });
+  const keep = (file: File, thenFill: boolean) =>
+    attach.mutate(file, {
+      onSuccess: (d) => {
+        setDocumentId(d.id);
+        if (thenFill && assistant.data?.enabled) fillParts(d.id);
+      },
+    });
+  function chooseKind(e: React.ChangeEvent<HTMLSelectElement>) {
+    set("category")(e);
+    // Called something else at first: now its lines are wanted
+    if (e.target.value === "UTILITIES" && documentId && partsTotal(parts) === 0 && assistant.data?.enabled && !readParts.isPending) fillParts(documentId);
+  }
+
   function readBill(file: File) {
     setOpen(true);
+    readParts.reset();
     read.mutate(file, {
       onSuccess: ({ documentId: id, draft }) => {
         setDocumentId(id);
@@ -277,6 +313,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
       onSuccess: () => {
         setForm(BLANK);
         setParts(blankParts());
+        readParts.reset();
         setDocumentId(undefined);
         setWasRead(false);
         setNotes([]);
@@ -312,7 +349,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
           <div className="grid-3">
             <label>
               Kind
-              <select value={form.category} onChange={set("category")} required>
+              <select value={form.category} onChange={chooseKind} required>
                 <option value="">Choose…</option>
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -385,18 +422,35 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
               <input value={form.description} onChange={set("description")} maxLength={500} />
             </label>
           </div>
-          {combined && <BillParts rows={parts} onChange={setParts} total={Number(form.amount) || 0} />}
+          {combined && (
+            <BillParts
+              rows={parts}
+              onChange={setParts}
+              total={Number(form.amount) || 0}
+              reader={
+                assistant.data?.enabled
+                  ? {
+                      busy: readParts.isPending || attach.isPending,
+                      onFill: documentId ? () => fillParts(documentId) : undefined,
+                      onFile: (file) => keep(file, true),
+                      error: readParts.error ?? undefined,
+                      said: readParts.data && readingSaid(readParts.data),
+                    }
+                  : undefined
+              }
+            />
+          )}
           {!wasRead && (
             <label className="small">
               Keep the receipt{" "}
               <input type="file" accept="image/*,application/pdf" disabled={attach.isPending}
-                onChange={(e) => e.target.files?.[0] && attach.mutate(e.target.files[0], { onSuccess: (d) => setDocumentId(d.id) })} />
+                onChange={(e) => e.target.files?.[0] && keep(e.target.files[0], combined && partsTotal(parts) === 0)} />
               {attach.isPending && " uploading…"}
               {documentId && !attach.isPending && " kept"}
             </label>
           )}
           <div className="row-actions">
-            <button className="button primary" disabled={save.isPending || !form.category || tooMuch}>
+            <button className="button primary" disabled={save.isPending || !form.category || tooMuch || (combined && readParts.isPending)}>
               {save.isPending ? "Saving…" : "Save"}
             </button>
           </div>

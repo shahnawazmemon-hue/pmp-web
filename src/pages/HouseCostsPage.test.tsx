@@ -96,6 +96,51 @@ describe("HouseCostsPage", () => {
     });
   });
 
+  it("has the assistant fill in the lines from a bill chosen there", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = String(input);
+      const path = new URL(url, "http://x").pathname;
+      if (path === "/v1/assistant") return json(200, { enabled: true });
+      if (path === "/v1/documents/uploads") return json(201, { documentId: "d1", uploadUrl: "https://files.example/up", headers: {} });
+      if (url === "https://files.example/up") return new Response(null, { status: 200 });
+      if (path === "/v1/documents/d1/complete") return json(200, { id: "d1", status: "AVAILABLE", fileName: "city.jpg" });
+      if (path === "/v1/assistant/read-bill-parts")
+        return json(200, { parts: [{ category: "ELECTRICITY", amount: 112.4, usage: 812, usageUnit: "kWh" }, { category: "WATER", amount: 38.2 }], notes: [] });
+      return json(404, {});
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    renderIt(<AddCost houseId="p1" wait={1} />, fetchMock);
+    await userEvent.click(screen.getByRole("button", { name: "Type it in" }));
+    await userEvent.selectOptions(screen.getByLabelText("Kind"), "Several utilities on one bill");
+    await userEvent.upload(await screen.findByLabelText("Bill for the lines"), new File(["x"], "city.jpg", { type: "image/jpeg" }));
+    expect(await screen.findByText(/Filled in from your bill/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount 1")).toHaveValue(112.4);
+    expect(screen.getByLabelText("Amount 2")).toHaveValue(38.2);
+    expect(screen.getByRole("button", { name: "Fill these from the bill" })).toBeInTheDocument();
+  });
+
+  it("fills in a combined bill saved without its lines, from its own receipt", async () => {
+    const city = { ...cost, id: "c9", category: "UTILITIES", payee: "City of Springfield", amount: { amount: 214.35, currency: "USD" }, documentId: "d9", usage: undefined, usageUnit: undefined };
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const path = new URL(String(input), "http://x").pathname;
+      if (path === "/v1/assistant") return json(200, { enabled: true });
+      if (path === "/v1/house/costs") return json(200, [city]);
+      if (path === "/v1/assistant/read-bill-parts") return json(200, { parts: [{ category: "WATER", amount: 38.2, usage: 4100, usageUnit: "gallons" }], notes: [] });
+      if (path === "/v1/house/costs/c9" && init?.method === "PUT") return json(200, city);
+      if (path === "/v1/house/recurring") return json(200, []);
+      return json(404, {});
+    });
+    renderIt(<HouseCostsPage />, fetchMock);
+    await userEvent.click(await screen.findByRole("button", { name: "Fill in its lines" }));
+    expect(await screen.findByDisplayValue("38.2")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save the lines" }));
+    const put = () => fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
+    await waitFor(() => expect(put()).toBeTruthy());
+    expect(JSON.parse(String(put()![1]!.body))).toMatchObject({
+      category: "UTILITIES", amount: 214.35, documentId: "d9", parts: [{ category: "WATER", amount: 38.2, usage: 4100, usageUnit: "gallons" }],
+    });
+  });
+
   it("takes a typed combined bill, but not parts that come to more than it", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) =>
       new URL(String(input), "http://x").pathname === "/v1/assistant" ? json(200, { enabled: false }) : json(200, { id: "c3" }));
