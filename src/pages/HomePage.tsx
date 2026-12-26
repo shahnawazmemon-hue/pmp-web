@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useHome, type Home, type HomeItem, type HomeRole } from "../api/home";
 import { Empty, ErrorBox, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { date, money, moneyByCurrency, today } from "../lib/format";
+import { RecentAnalyses } from "./RepairAnalysisPanel";
 import { StaffDashboard } from "./StaffDashboard";
 
 const TITLES: Record<HomeRole, string> = {
@@ -102,6 +103,7 @@ function Homeowner({ home }: { home: Home }) {
           <Items items={h.toApprove.map((i) => (i.kind === "REPAIR" ? { ...i, status: "CHOOSE_A_PRO" } : i))} empty="" link={(i) => (i.kind === "BILL" ? "/bills" : `/maintenance/${i.id}`)} />
         </Panel>
       )}
+      <RecentAnalyses />
     </>
   );
 }
@@ -129,6 +131,7 @@ function Staff({ home }: { home: Home }) {
         </Panel>
       )}
       <StaffDashboard />
+      <RecentAnalyses />
       <div className="two-columns">
         <Panel title="Repairs waiting for approval" more={<Link to="/maintenance?tab=approval" className="small-link">All repairs</Link>}>
           <Items items={s.repairsToApprove} empty="Nothing waiting for approval." link={(i) => `/maintenance/${i.id}`} />
@@ -167,9 +170,10 @@ function Owner({ home }: { home: Home }) {
           <Items items={o.leasesEnding} empty="No lease ends in the next 90 days." />
         </Panel>
         <Panel title="Open repairs">
-          <Items items={o.openRepairs} empty="No repairs open on your properties." />
+          <Items items={o.openRepairs} empty="No repairs open on your properties." link={(i) => `/maintenance/${i.id}`} />
         </Panel>
       </div>
+      <RecentAnalyses />
       <Panel title="Monthly letters" more={<Link to="/reports" className="small-link">Statements</Link>}>
         {o.letters.length === 0 ? (
           <Empty>Your property manager's monthly letters will appear here.</Empty>

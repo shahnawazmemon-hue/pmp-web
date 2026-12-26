@@ -9,6 +9,8 @@ import { Empty, ErrorBox, Loading, PageHeader, StatusBadge } from "../components
 import { dateTime, label, money } from "../lib/format";
 import { ApprovalPanel } from "./ApprovalPanel";
 import { ChoosePro, TakeBack } from "./ChoosePro";
+import { RepairAnalysisPanel } from "./RepairAnalysisPanel";
+import { useHome } from "../api/home";
 import { AssessmentPanel } from "./AssessmentPanel";
 import { activeJob } from "../api/tracking";
 import { MessagesPanel, TimelinePanel, VisitPanel } from "./FollowPanels";
@@ -21,6 +23,8 @@ export function RequestPage() {
   const { canManage, isStaff, org } = useOrg();
   // A homeowner's own house: nothing to approve, and they choose who comes
   const household = org.kind === "HOUSEHOLD";
+  // An owner whose home someone else runs reads what the assistant makes of its repairs; they decide nothing here
+  const isOwner = useHome().data?.roles.includes("OWNER") ?? false;
   const request = useServiceRequest(requestId);
   const orders = useWorkOrders(requestId);
   const job = activeJob(orders.data);
@@ -63,7 +67,9 @@ export function RequestPage() {
 
       {isStaff && !household && <ApprovalPanel request={r} canDecide={canManage} />}
 
-      {isStaff && <AssessmentPanel requestId={r.id} canAsk={isStaff} />}
+      <RepairAnalysisPanel requestId={r.id} finished={r.status === "COMPLETED"} canAsk={canManage || isOwner} />
+
+      {(isStaff || isOwner) && <AssessmentPanel requestId={r.id} canAsk={isStaff || isOwner} />}
 
       <RequestPhotos requestId={r.id} canAdd={isStaff} />
       {canManage && <ClaimPanel requestId={r.id} />}
