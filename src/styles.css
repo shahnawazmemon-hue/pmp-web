@@ -22,6 +22,12 @@
   --info-soft: #eff4ff;
   --radius: 10px;
   --radius-small: 8px;
+  /* Charts, in this order: told apart with any colour vision, on this surface (checked) */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-quiet: #b6bfcc;
   --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 24px rgb(16 24 40 / 0.08);
   --shadow-small: 0 1px 2px rgb(16 24 40 / 0.05);
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -56,6 +62,11 @@
     --bad-soft: #3b1414;
     --info: #60a5fa;
     --info-soft: #172554;
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
+    --chart-4: #d28e05;
+    --chart-quiet: #56606f;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
     --shadow-small: 0 1px 2px rgb(0 0 0 / 0.3);
   }
@@ -488,3 +499,37 @@ tr.muted td { color: var(--muted); }
 .translation { display: block; padding: 0.3rem 0.5rem; border-left: 2px solid var(--info); background: var(--info-soft); }
 .inbox-translate { padding: 0 1rem 0.5rem 2.25rem; }
 .language-picker select { max-width: 9rem; font-size: 0.8rem; }
+
+/* Months as columns */
+.chart { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.chart i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.85em; color: var(--muted); }
+.chart-plot { position: relative; height: 200px; margin: 0.6rem 0 2.4rem 3.4rem; }
+.chart-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); }
+.chart-line span { position: absolute; right: 100%; margin-right: 0.5rem; transform: translateY(-50%); font-size: 0.78rem; color: var(--muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-months { position: absolute; inset: 0; display: flex; }
+.chart-month { position: relative; flex: 1; min-width: 0; border-radius: 4px; }
+.chart-month.on { background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.chart-month:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.chart-stack, .chart-side { height: 100%; display: flex; }
+.chart-stack { flex-direction: column-reverse; align-items: center; }
+.chart-side { align-items: flex-end; justify-content: center; gap: 2px; }
+.chart-month b { display: block; min-height: 2px; box-sizing: border-box; }
+.chart-side b { flex: 0 1 38%; max-width: 14px; border-radius: 4px 4px 0 0; }
+.chart-side b:only-child { flex-basis: 62%; max-width: 24px; }
+.chart-stack b { width: 62%; max-width: 24px; background-clip: padding-box !important; border-top: 2px solid transparent; min-height: 4px; }
+.chart-stack b:last-child { border-top: 0; border-radius: 4px 4px 0 0; min-height: 2px; }
+.chart-name { position: absolute; top: calc(100% + 0.35rem); left: 50%; transform: translateX(-50%); font-size: 0.75rem; line-height: 1.2; color: var(--muted); text-align: center; }
+.chart-name small { display: block; font-size: 0.7rem; }
+.chart-tip { position: absolute; top: 0; z-index: 2; margin: 0 0.4rem; padding: 0.5rem 0.7rem; display: grid; gap: 0.2rem; font-size: 0.85rem; pointer-events: none;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-small); box-shadow: var(--shadow); max-width: 16rem; }
+.chart-tip i { width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; }
+.chart-table { overflow-x: auto; }
+@media (max-width: 520px) {
+  .chart-plot { margin-left: 2.9rem; }
+  .chart-name { font-size: 0.68rem; }
+}
+@media (forced-colors: active) {
+  .chart i, .chart-month b { forced-color-adjust: none; }
+}

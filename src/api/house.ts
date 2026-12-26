@@ -114,12 +114,36 @@ export interface Recurring {
   active: boolean;
 }
 
+/** One month ("2026-12"); a combined bill counts under each of its utilities, its fees under UTILITIES. */
+export interface HouseMonth {
+  month: string;
+  byCategory: Partial<Record<HouseCategory, number>>;
+}
+
+/** An idea; `low` and `high` a year, or neither when the bills can't say. */
+export interface SavingIdea {
+  title: string;
+  detail: string;
+  low?: number;
+  high?: number;
+  source?: string;
+  sourceUrl?: string;
+}
+
+export interface HouseInsights {
+  currency: string;
+  /** The last 24, oldest first */
+  months: HouseMonth[];
+  trends: { kind: HouseCategory | "ALL_UTILITIES"; recent: number; before: number; percent: number; against: "LAST_YEAR" | "EARLIER"; summary: string }[];
+  savings: { low?: number; high?: number; ideas: SavingIdea[]; needs: string[] };
+}
+
 export interface HouseSummary {
   currency: string;
   thisMonth: number;
   thisYear: number;
   utilitiesThisYear: number;
-  months: { month: string; byCategory: Partial<Record<HouseCategory, number>> }[];
+  months: HouseMonth[];
   dueSoon: { costId?: string; recurringId?: string; category: HouseCategory; payee: string; amount?: Money; dueOn?: string }[];
   unpaid: number;
 }
@@ -165,6 +189,12 @@ export interface Pro {
 export function useHouseSummary(enabled = true) {
   const api = useApi();
   return useQuery({ queryKey: useKey("house", "summary"), queryFn: () => api.get<HouseSummary>("/v1/house/summary"), enabled });
+}
+
+/** Two years by month, how each utility is moving, and where money could be saved. */
+export function useHouseInsights() {
+  const api = useApi();
+  return useQuery({ queryKey: useKey("house", "insights"), queryFn: () => api.get<HouseInsights>("/v1/house/insights") });
 }
 
 export function useHouseCosts(filter: { year?: number; category?: HouseCategory; unpaid?: boolean }) {
