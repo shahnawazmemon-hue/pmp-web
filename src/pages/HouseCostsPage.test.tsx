@@ -57,6 +57,64 @@ describe("HouseCostsPage", () => {
     );
   });
 
+  it("reads a city's bill for several utilities in parts", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const url = String(input);
+      const path = new URL(url, "http://x").pathname;
+      if (path === "/v1/assistant") return json(200, { enabled: true });
+      if (path === "/v1/documents/uploads") return json(201, { documentId: "d1", uploadUrl: "https://files.example/up", headers: {} });
+      if (url === "https://files.example/up") return new Response(null, { status: 200 });
+      if (path === "/v1/documents/d1/complete") return json(200, { id: "d1", status: "AVAILABLE", fileName: "city.pdf" });
+      if (path === "/v1/assistant/read-house-bill")
+        return json(200, {
+          payee: "City of Springfield", category: "UTILITIES", total: { amount: 214.35, currency: "USD" }, billDate: "2026-12-10", notes: [], model: "m",
+          parts: [
+            { category: "ELECTRICITY", amount: 112.4, usage: 812, usageUnit: "kWh" },
+            { category: "WATER", amount: 38.2, usage: 4100, usageUnit: "gallons" },
+            { category: "SEWER_TRASH", amount: 31 },
+            { category: "SEWER_TRASH", amount: 24.5 },
+          ],
+        });
+      if (path === "/v1/house/costs" && init?.method === "POST") return json(200, { id: "c2" });
+      return json(404, {});
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    renderIt(<AddCost houseId="p1" wait={1} />, fetchMock);
+    await userEvent.upload(await screen.findByLabelText("Bill file"), new File(["%PDF"], "city.pdf", { type: "application/pdf" }));
+    expect(await screen.findByDisplayValue("City of Springfield")).toBeInTheDocument();
+    expect(screen.getByLabelText("Usage 2")).toHaveValue(4100);
+    expect(screen.getByText("$8.25 left: fees, taxes or an earlier balance")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    const saved = () => fetchMock.mock.calls.find(([i, init]) => init?.method === "POST" && String(i).endsWith("/v1/house/costs"));
+    await waitFor(() => expect(saved()).toBeTruthy());
+    expect(JSON.parse(String(saved()![1]!.body))).toMatchObject({
+      category: "UTILITIES", amount: 214.35, read: true,
+      parts: [
+        { category: "ELECTRICITY", amount: 112.4, usage: 812, usageUnit: "kWh" }, { category: "WATER", amount: 38.2, usage: 4100, usageUnit: "gallons" },
+        { category: "SEWER_TRASH", amount: 31 }, { category: "SEWER_TRASH", amount: 24.5 },
+      ],
+    });
+  });
+
+  it("takes a typed combined bill, but not parts that come to more than it", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) =>
+      new URL(String(input), "http://x").pathname === "/v1/assistant" ? json(200, { enabled: false }) : json(200, { id: "c3" }));
+    renderIt(<AddCost houseId="p1" />, fetchMock);
+    await userEvent.click(screen.getByRole("button", { name: "Type it in" }));
+    await userEvent.selectOptions(screen.getByLabelText("Kind"), "Several utilities on one bill");
+    await userEvent.type(screen.getByLabelText("Paid to"), "City of Springfield");
+    await userEvent.type(screen.getByLabelText("Amount (USD)"), "100");
+    await userEvent.type(screen.getByLabelText("Amount 1"), "120");
+    expect(screen.getByText(/more than the bill's \$100.00/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.clear(screen.getByLabelText("Amount 1"));
+    await userEvent.type(screen.getByLabelText("Amount 1"), "80");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(true));
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(JSON.parse(String(post![1]!.body)).parts).toEqual([{ category: "ELECTRICITY", amount: 80 }]);
+  });
+
   it("reads a bill into the form, and saves only what the homeowner confirms", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
       const url = String(input);

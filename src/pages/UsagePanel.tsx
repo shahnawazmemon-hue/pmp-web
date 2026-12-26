@@ -11,7 +11,7 @@ export function UsagePanel() {
     <section className="panel stack notice warn" aria-labelledby="usage-title">
       <h2 id="usage-title">Higher than usual</h2>
       {spikes.map((s) => (
-        <div key={s.costId} className="stack">
+        <div key={`${s.costId}-${s.category}`} className="stack">
           <strong>
             {categoryLabel(s.category)}, bill of {date(s.billDate)}: up {s.percentAbove}%
           </strong>
