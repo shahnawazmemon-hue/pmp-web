@@ -1,4 +1,5 @@
 import { PART_CATEGORIES, type BillPart, type HouseCategory } from "../api/house";
+import { ErrorBox } from "../components/ui";
 import { money } from "../lib/format";
 
 /** A line of the form: what one utility came to on a combined bill. Lines without an amount are left out. */
@@ -34,8 +35,31 @@ export const savedParts = (rows: PartRow[]): BillPart[] =>
 /** In whole cents, so 0.1 + 0.2 is no surprise. */
 export const partsTotal = (rows: PartRow[]) => rows.reduce((sum, r) => sum + Math.round((Number(r.amount) || 0) * 100), 0) / 100;
 
+/** The assistant filling the lines in: from the bill already attached, or from one chosen here. */
+export interface PartsReader {
+  busy: boolean;
+  /** Set when there is a bill to read. */
+  onFill?: () => void;
+  /** Without one: takes it, keeps it as the receipt, and reads it. */
+  onFile?: (file: File) => void;
+  error?: unknown;
+  /** What came of it. */
+  said?: string;
+}
+
+/** What to tell the person after a reading. */
+export const readingSaid = (found: { parts: BillPart[]; notes: string[] }) =>
+  found.parts.length === 0
+    ? "The lines couldn't be read from this bill. A sharper photo or the PDF may work; or type them in."
+    : `Filled in from your bill. Check each line.${found.notes.length ? ` To check: ${found.notes.join("; ")}.` : ""}`;
+
 /** What each utility came to, so electricity and water are still followed on their own. Optional. */
-export function BillParts({ rows, onChange, total }: { rows: PartRow[]; onChange: (rows: PartRow[]) => void; total: number }) {
+export function BillParts({ rows, onChange, total, reader }: {
+  rows: PartRow[];
+  onChange: (rows: PartRow[]) => void;
+  total: number;
+  reader?: PartsReader;
+}) {
   const set = (key: number, change: Partial<PartRow>) => onChange(rows.map((r) => (r.key === key ? { ...r, ...change } : r)));
   const sum = partsTotal(rows);
   const left = Math.round((total - sum) * 100) / 100;
@@ -46,6 +70,29 @@ export function BillParts({ rows, onChange, total }: { rows: PartRow[]; onChange
         From the bill's own lines, so the app can tell you when your electricity or water is higher than usual. Leave a line empty if it isn't on
         your bill.
       </p>
+      {reader && (
+        <div className="row">
+          {reader.onFill ? (
+            <button type="button" className="button small primary" disabled={reader.busy} onClick={reader.onFill}>
+              {reader.busy ? "Reading the lines…" : "Fill these from the bill"}
+            </button>
+          ) : (
+            reader.onFile && (
+              <label className="button small primary file-button">
+                {reader.busy ? "Reading the lines…" : "Fill these from the bill (photo or PDF)"}
+                <input type="file" accept="image/*,application/pdf" hidden disabled={reader.busy} aria-label="Bill for the lines"
+                  onChange={(e) => e.target.files?.[0] && reader.onFile?.(e.target.files[0])} />
+              </label>
+            )
+          )}
+          {reader.said && !reader.busy && (
+            <span className="small" role="status">
+              {reader.said}
+            </span>
+          )}
+        </div>
+      )}
+      {reader?.error != null && <ErrorBox error={reader.error} />}
       {rows.map((r, i) => (
         <div key={r.key} className="toolbar">
           <label className="field">

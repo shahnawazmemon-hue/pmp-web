@@ -249,6 +249,14 @@ export function useReadHouseBill(houseId: string, wait?: number) {
   });
 }
 
+/** Only what each utility came to, from a combined bill already kept with the house. */
+export function useReadBillParts() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (documentId: string) => api.post<{ parts: BillPart[]; notes: string[] }>("/v1/assistant/read-bill-parts", { documentId }),
+  });
+}
+
 /** A receipt kept with a cost, without reading it. */
 export function useAttachReceipt(houseId: string, wait?: number) {
   const api = useApi();
