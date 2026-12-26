@@ -24,30 +24,6 @@ export function useVoiceRepair(propertyId: string) {
   });
 }
 
-// ---- energy ----
-
-export interface EnergyIdea {
-  title: string;
-  detail: string;
-  low?: number;
-  high?: number;
-  source?: string;
-  sourceUrl?: string;
-}
-
-export interface Energy {
-  currency: string;
-  electricity?: number;
-  gas?: number;
-  ideas: EnergyIdea[];
-  needs: string[];
-}
-
-export function useEnergy() {
-  const api = useApi();
-  return useQuery({ queryKey: useKey("house", "energy"), queryFn: () => api.get<Energy>("/v1/house/energy") });
-}
-
 // ---- next year's budget ----
 
 export interface BudgetAsk {

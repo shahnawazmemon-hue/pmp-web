@@ -2,7 +2,8 @@ import { Fragment, useState } from "react";
 import { SavedParts } from "./SavedParts";
 import { BillParts, blankParts, partsTotal, readingSaid, savedParts, toRows, type PartRow } from "./BillParts";
 import { UsagePanel } from "./UsagePanel";
-import { EnergyPanel } from "./EnergyPanel";
+import { SavingsPanel } from "./SavingsPanel";
+import { TrendsPanel } from "./TrendsPanel";
 import { useAssistant } from "../api/assistant";
 import {
   CATEGORIES,
@@ -59,7 +60,8 @@ export function HouseCostsPage() {
         </section>
       )}
       <UsagePanel />
-      <EnergyPanel />
+      <TrendsPanel />
+      <SavingsPanel />
       {canManage && houseId && <AddCost houseId={houseId} />}
       {canManage && !houseId && <p className="notice warn">Add your house first, from Home.</p>}
 

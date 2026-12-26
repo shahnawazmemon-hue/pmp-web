@@ -8,7 +8,6 @@ import { ApiProvider } from "../api/ApiProvider";
 import { OrgContext } from "../org/OrgProvider";
 import { BankStatementPage } from "./BankStatementPage";
 import { BudgetReport } from "./BudgetReport";
-import { EnergyPanel } from "./EnergyPanel";
 import { VoiceNote } from "./VoiceNote";
 
 function json(status: number, body: unknown) {
@@ -72,26 +71,6 @@ describe("voice note", () => {
   it("isn't offered where the browser can't record", () => {
     renderIt(<VoiceNote propertyId="p1" onDraft={() => {}} />, vi.fn<typeof fetch>());
     expect(screen.queryByRole("button")).toBeNull();
-  });
-});
-
-describe("energy", () => {
-  it("gives a range with its source, and no figure where there isn't one", async () => {
-    renderIt(
-      <EnergyPanel />,
-      vi.fn<typeof fetch>().mockImplementation(async () =>
-        json(200, {
-          currency: "USD", electricity: 1800, needs: ["Add your gas bills."],
-          ideas: [
-            { title: "A heat pump water heater", detail: "Yours is 14.", low: 376, high: 630, source: "ENERGY STAR", sourceUrl: "https://www.energystar.gov/x" },
-            { title: "Your furnace is past its usual life", detail: "Have it serviced." },
-          ],
-        }),
-      ),
-    );
-    expect(await screen.findByText("$376.00 to $630.00 a year")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "ENERGY STAR" })).toHaveAttribute("href", "https://www.energystar.gov/x");
-    expect(screen.getAllByText(/a year$/)).toHaveLength(1);
   });
 });
 
