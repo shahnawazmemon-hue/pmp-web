@@ -91,7 +91,7 @@ function Homeowner({ home }: { home: Home }) {
         <Stat label="Open repairs" value={h.openRepairs} to="/maintenance" />
       </section>
       <p className="muted small">
-        {h.address} · <Link to={`/properties/${h.houseId}`}>House details</Link> · <Link to="/house/pros">Find a repair pro</Link> ·{" "}
+        {h.address} · <Link to={`/properties/${h.houseId}`}>House details</Link> · <Link to="/house/pros">Repair pros</Link> ·{" "}
         <Link to="/house/tax">Tax year</Link>
       </p>
       <Panel title="Due soon">
@@ -99,7 +99,7 @@ function Homeowner({ home }: { home: Home }) {
       </Panel>
       {h.toApprove.length > 0 && (
         <Panel title="Waiting for you">
-          <Items items={h.toApprove} empty="" link={(i) => (i.kind === "BILL" ? "/bills" : `/maintenance/${i.id}`)} />
+          <Items items={h.toApprove.map((i) => (i.kind === "REPAIR" ? { ...i, status: "CHOOSE_A_PRO" } : i))} empty="" link={(i) => (i.kind === "BILL" ? "/bills" : `/maintenance/${i.id}`)} />
         </Panel>
       )}
     </>

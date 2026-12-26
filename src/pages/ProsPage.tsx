@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useAddPro, usePros } from "../api/house";
 import { useOrg } from "../org/OrgProvider";
+import { MyPros } from "./MyPros";
 import { Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { label } from "../lib/format";
 
@@ -9,8 +10,8 @@ const TRADES = ["PLUMBING", "ELECTRICAL", "HVAC", "APPLIANCE", "CARPENTRY", "PAI
   "LOCKSMITH", "CLEANING", "LANDSCAPING", "GENERAL"];
 
 /**
- * Repair pros near the house: verified marketplace providers who work there, nearest first. Adding one
- * makes them your own: your repair requests go to them first.
+ * The homeowner's own pros, and the open market: verified marketplace providers who work near the house, nearest
+ * first. Adding one makes them your own.
  */
 export function ProsPage() {
   const { canManage } = useOrg();
@@ -20,15 +21,17 @@ export function ProsPage() {
   return (
     <>
       <PageHeader
-        title="Find a repair pro"
-        subtitle="Verified pros who work near your house. Or just report a repair: it's offered to them for you."
+        title="Repair pros"
+        subtitle="The ones you trust, and checked pros near your house. For each repair, you choose who comes."
         actions={
           <Link className="button primary" to="/maintenance?report=1">
             Report a repair
           </Link>
         }
       />
+      <MyPros />
       <section className="panel">
+        <h2>Open market</h2>
         <label>
           Trade{" "}
           <select value={trade} onChange={(e) => setTrade(e.target.value)}>

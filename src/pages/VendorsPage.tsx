@@ -57,8 +57,8 @@ export function VendorsPage() {
                     <div className="muted small">{[v.email, v.phone].filter(Boolean).join(" · ")}</div>
                   </td>
                   <td>{v.trades.map(label).join(", ")}</td>
-                  <td className={v.licenseExpiresOn < now ? "owed" : ""}>{date(v.licenseExpiresOn)}</td>
-                  <td className={v.insuranceExpiresOn < now ? "owed" : ""}>{date(v.insuranceExpiresOn)}</td>
+                  <td className={v.licenseExpiresOn && v.licenseExpiresOn < now ? "owed" : ""}>{date(v.licenseExpiresOn)}</td>
+                  <td className={v.insuranceExpiresOn && v.insuranceExpiresOn < now ? "owed" : ""}>{date(v.insuranceExpiresOn)}</td>
                   <td>{v.rating !== null ? `${v.rating} ★ (${v.ratingCount})` : "—"}</td>
                   <td>{v.userSubject ? "Signs in" : <span className="muted">Paid by hand</span>}</td>
                   {canManage && (
@@ -94,8 +94,8 @@ function BlockButton({ vendor: v }: { vendor: Vendor }) {
         baseLatitude: v.baseLatitude,
         baseLongitude: v.baseLongitude,
         serviceRadiusKm: v.serviceRadiusKm,
-        licenseExpiresOn: v.licenseExpiresOn,
-        insuranceExpiresOn: v.insuranceExpiresOn,
+        licenseExpiresOn: v.licenseExpiresOn ?? undefined,
+        insuranceExpiresOn: v.insuranceExpiresOn ?? undefined,
         active: !v.active,
       },
     });
