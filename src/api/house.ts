@@ -5,12 +5,13 @@ import { useKey } from "./queries";
 import type { Money } from "./types";
 
 export type HouseCategory =
-  | "ELECTRICITY" | "GAS" | "WATER" | "SEWER_TRASH" | "INTERNET" | "PHONE" | "PROPERTY_TAX" | "MORTGAGE"
+  | "UTILITIES" | "ELECTRICITY" | "GAS" | "WATER" | "SEWER_TRASH" | "INTERNET" | "PHONE" | "PROPERTY_TAX" | "MORTGAGE"
   | "INSURANCE" | "HOA" | "REPAIR" | "IMPROVEMENT" | "OTHER";
 export type TaxTag = "PROPERTY_TAX" | "MORTGAGE_INTEREST" | "HOME_OFFICE" | "IMPROVEMENT" | "ENERGY_CREDIT" | "INSURANCE";
 export type Every = "MONTHLY" | "QUARTERLY" | "TWICE_A_YEAR" | "YEARLY";
 
 export const CATEGORIES: { value: HouseCategory; label: string; utility?: boolean }[] = [
+  { value: "UTILITIES", label: "Several utilities on one bill", utility: true },
   { value: "ELECTRICITY", label: "Electricity", utility: true },
   { value: "GAS", label: "Gas", utility: true },
   { value: "WATER", label: "Water", utility: true },
@@ -42,6 +43,17 @@ export const EVERY: { value: Every; label: string }[] = [
   { value: "YEARLY", label: "Every year" },
 ];
 
+/** What may be a part of a combined bill (a city's, for electricity, water, sewer and refuse). */
+export const PART_CATEGORIES = CATEGORIES.filter((c) => c.utility && c.value !== "UTILITIES");
+
+/** One utility's share of a combined bill, with its own use when the bill gives it. */
+export interface BillPart {
+  category: HouseCategory;
+  amount: number;
+  usage?: number | null;
+  usageUnit?: string | null;
+}
+
 export const categoryLabel = (c: HouseCategory) => CATEGORIES.find((x) => x.value === c)?.label ?? c;
 export const tagLabel = (t: TaxTag) => TAX_TAGS.find((x) => x.value === t)?.label ?? t;
 
@@ -66,6 +78,8 @@ export interface HouseCost {
   recurringId?: string;
   workOrderId?: string;
   source: "TYPED" | "READ" | "REMINDER" | "REPAIR";
+  /** For several utilities on one bill: what each came to. */
+  parts?: BillPart[];
 }
 
 export interface CostInput {
@@ -85,6 +99,7 @@ export interface CostInput {
   taxAmount?: number;
   documentId?: string;
   read?: boolean;
+  parts?: BillPart[];
 }
 
 export interface Recurring {
@@ -130,6 +145,7 @@ export interface HouseBillDraft {
   usageUnit?: string;
   accountEnding?: string;
   taxPart?: Amount;
+  parts?: BillPart[];
   notes: string[];
   model: string;
 }

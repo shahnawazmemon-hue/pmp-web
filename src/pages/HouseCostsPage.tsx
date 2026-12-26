@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BillParts, blankParts, partsTotal, savedParts, toRows, type PartRow } from "./BillParts";
 import { UsagePanel } from "./UsagePanel";
 import { EnergyPanel } from "./EnergyPanel";
 import { useAssistant } from "../api/assistant";
@@ -127,6 +128,12 @@ function CostTable({ costs, canManage }: { costs: HouseCost[]; canManage: boolea
             <td>
               {categoryLabel(c.category)}
               {c.usage != null && <span className="muted small"> · {c.usage} {c.usageUnit}</span>}
+              {(c.parts ?? []).map((p) => (
+                <div key={p.category} className="muted small">
+                  {categoryLabel(p.category)} {money(p.amount, c.amount.currency)}
+                  {p.usage != null && ` · ${p.usage} ${p.usageUnit ?? ""}`}
+                </div>
+              ))}
             </td>
             <td>
               {c.payee}
@@ -210,9 +217,12 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
   const [wasRead, setWasRead] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  const [parts, setParts] = useState<PartRow[]>(blankParts);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
   const utility = CATEGORIES.find((c) => c.value === form.category)?.utility ?? false;
+  const combined = form.category === "UTILITIES";
+  const tooMuch = combined && Number(form.amount) > 0 && partsTotal(parts) > Number(form.amount);
 
   function readBill(file: File) {
     setOpen(true);
@@ -221,6 +231,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
         setDocumentId(id);
         setWasRead(true);
         setNotes(draft.notes);
+        setParts(draft.parts?.length ? toRows(draft.parts) : blankParts());
         setForm((f) => ({
           ...f,
           category: draft.category ?? f.category,
@@ -254,16 +265,18 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
       paidOn: form.paidOn || undefined,
       periodStart: utility && form.periodStart ? form.periodStart : undefined,
       periodEnd: utility && form.periodEnd ? form.periodEnd : undefined,
-      usage: utility && form.usage ? Number(form.usage) : undefined,
-      usageUnit: utility && form.usageUnit ? form.usageUnit : undefined,
+      usage: utility && !combined && form.usage ? Number(form.usage) : undefined,
+      usageUnit: utility && !combined && form.usageUnit ? form.usageUnit : undefined,
       taxTag: form.taxTag || undefined,
       taxAmount: form.taxTag && form.taxAmount ? Number(form.taxAmount) : undefined,
       documentId,
       read: wasRead,
+      parts: combined ? savedParts(parts) : undefined,
     };
     save.mutate({ input }, {
       onSuccess: () => {
         setForm(BLANK);
+        setParts(blankParts());
         setDocumentId(undefined);
         setWasRead(false);
         setNotes([]);
@@ -338,13 +351,15 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
                   Period to
                   <input type="date" value={form.periodEnd} onChange={set("periodEnd")} />
                 </label>
-                <label>
-                  Usage
-                  <span className="two-inline">
-                    <input type="number" min="0" step="any" value={form.usage} onChange={set("usage")} aria-label="Usage" />
-                    <input value={form.usageUnit} onChange={set("usageUnit")} placeholder="kWh" maxLength={20} aria-label="Unit" />
-                  </span>
-                </label>
+                {!combined && (
+                  <label>
+                    Usage
+                    <span className="two-inline">
+                      <input type="number" min="0" step="any" value={form.usage} onChange={set("usage")} aria-label="Usage" />
+                      <input value={form.usageUnit} onChange={set("usageUnit")} placeholder="kWh" maxLength={20} aria-label="Unit" />
+                    </span>
+                  </label>
+                )}
               </>
             )}
             <label>
@@ -370,6 +385,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
               <input value={form.description} onChange={set("description")} maxLength={500} />
             </label>
           </div>
+          {combined && <BillParts rows={parts} onChange={setParts} total={Number(form.amount) || 0} />}
           {!wasRead && (
             <label className="small">
               Keep the receipt{" "}
@@ -380,7 +396,7 @@ export function AddCost({ houseId, wait }: { houseId: string; wait?: number }) {
             </label>
           )}
           <div className="row-actions">
-            <button className="button primary" disabled={save.isPending || !form.category}>
+            <button className="button primary" disabled={save.isPending || !form.category || tooMuch}>
               {save.isPending ? "Saving…" : "Save"}
             </button>
           </div>
