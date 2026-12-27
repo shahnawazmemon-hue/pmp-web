@@ -84,7 +84,7 @@ describe("Schedule E", () => {
 
   it("is there for owners, without the vendors or the costs behind it", async () => {
     renderIt(<ReportsPage />, false);
-    expect(screen.queryByRole("tab", { name: "Taxes: 1099s" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Taxes: vendor 1099s" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("tab", { name: "Taxes: Schedule E" }));
     expect(await screen.findByRole("region", { name: "12 Elm St, Springfield" })).toBeInTheDocument();
     expect(screen.queryByText(/Other costs in/)).not.toBeInTheDocument();

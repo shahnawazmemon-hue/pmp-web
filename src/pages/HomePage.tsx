@@ -156,6 +156,10 @@ function Owner({ home }: { home: Home }) {
   return (
     <>
       <section className="stats">
+        {o.payoutBalance && (
+          <Stat label="Owed to you" value={money(o.payoutBalance.amount, o.payoutBalance.currency)}
+            hint={o.payoutAccount ? "Statements and payments" : "Choose where to be paid"} to="/my-properties" />
+        )}
         <Stat label="Your share this month" value={money(o.monthNet?.amount, o.currency)}
           hint={`${money(o.month?.amount, o.currency)} in, ${money(o.monthExpenses?.amount, o.currency)} out`} to="/reports" />
         <Stat label="Year to date" value={money(o.yearNet?.amount, o.currency)}
@@ -174,7 +178,7 @@ function Owner({ home }: { home: Home }) {
         </Panel>
       </div>
       <RecentAnalyses />
-      <Panel title="Monthly letters" more={<Link to="/reports" className="small-link">Statements</Link>}>
+      <Panel title="Monthly letters" more={<Link to="/my-properties" className="small-link">Statements and payments</Link>}>
         {o.letters.length === 0 ? (
           <Empty>Your property manager's monthly letters will appear here.</Empty>
         ) : (

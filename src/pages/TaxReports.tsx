@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import { Link } from "react-router";
-import { useProperties } from "../api/edits";
+import { useMembers, useProperties } from "../api/edits";
+import { useOwners1099, useSaveOwnerTax, type Owner1099 } from "../api/ownerPayouts";
 import { useVendors } from "../api/queries";
 import {
   EXPENSE_LINES,
@@ -16,6 +17,7 @@ import {
   type ExpenseMethod,
   type PropertyForm,
   type Vendor1099,
+  type VendorTaxInput,
 } from "../api/taxes";
 import { useOrg } from "../org/OrgProvider";
 import { Empty, ErrorBox, Loading, Stat } from "../components/ui";
@@ -173,7 +175,7 @@ function OtherCosts({ year, adding, onAdding }: {
       </div>
       <p className="muted small">
         Mortgage interest, insurance, property tax and anything else that wasn't a repair bill here. Used for taxes only: they don't
-        change your other reports or what owners see in their statements.
+        change your other reports, and aren't taken off what owners are paid.
       </p>
       {(adding || editing) && (
         <CostForm
@@ -437,7 +439,7 @@ export function Vendor1099Report() {
                     {editing === v.vendorId && (
                       <tr className="subrow">
                         <td colSpan={6}>
-                          <W9Form vendor={v} onDone={() => setEditing(null)} />
+                          <VendorW9 vendor={v} onDone={() => setEditing(null)} />
                         </td>
                       </tr>
                     )}
@@ -456,8 +458,35 @@ export function Vendor1099Report() {
   );
 }
 
-function W9Form({ vendor: v, onDone }: { vendor: Vendor1099; onDone: () => void }) {
+function VendorW9({ vendor, onDone }: { vendor: Vendor1099; onDone: () => void }) {
   const save = useSaveVendorTax();
+  return (
+    <W9Form
+      known={vendor}
+      onDone={onDone}
+      save={{ busy: save.isPending, error: save.error, go: (details) => save.mutate({ vendorId: vendor.vendorId, details }, { onSuccess: onDone }) }}
+    />
+  );
+}
+
+function OwnerW9({ owner, onDone }: { owner: Owner1099; onDone: () => void }) {
+  const save = useSaveOwnerTax();
+  return (
+    <W9Form
+      known={owner}
+      onDone={onDone}
+      save={{ busy: save.isPending, error: save.error, go: (details) => save.mutate({ owner: owner.owner, ...details }, { onSuccess: onDone }) }}
+    />
+  );
+}
+
+type KnownW9 = Pick<Vendor1099, "legalName" | "classification" | "address" | "w9ReceivedOn">;
+
+function W9Form({ known: v, save, onDone }: {
+  known: KnownW9;
+  save: { busy: boolean; error: unknown; go: (details: VendorTaxInput) => void };
+  onDone: () => void;
+}) {
   const [legalName, setLegalName] = useState(v.legalName ?? "");
   const [classification, setClassification] = useState<Classification | "">(v.classification ?? "");
   const [address, setAddress] = useState(v.address ?? "");
@@ -468,13 +497,7 @@ function W9Form({ vendor: v, onDone }: { vendor: Vendor1099; onDone: () => void 
       onSubmit={(e) => {
         e.preventDefault();
         if (!classification) return;
-        save.mutate(
-          {
-            vendorId: v.vendorId,
-            details: { legalName: legalName.trim(), classification, address: address.trim() || undefined, w9ReceivedOn: received || undefined },
-          },
-          { onSuccess: onDone },
-        );
+        save.go({ legalName: legalName.trim(), classification, address: address.trim() || undefined, w9ReceivedOn: received || undefined });
       }}
     >
       <div className="toolbar">
@@ -503,15 +526,103 @@ function W9Form({ vendor: v, onDone }: { vendor: Vendor1099; onDone: () => void 
         </label>
       </div>
       <p className="muted small">Don't type their tax number: it isn't kept here. Take it from the W-9 when you fill in the form.</p>
-      {save.isError && <ErrorBox error={save.error} />}
+      {save.error != null && <ErrorBox error={save.error} />}
       <div className="row">
-        <button className="button small primary" disabled={save.isPending}>
-          {save.isPending ? "Saving…" : "Save"}
+        <button className="button small primary" disabled={save.busy}>
+          {save.busy ? "Saving…" : "Save"}
         </button>
         <button type="button" className="button small" onClick={onDone}>
           Cancel
         </button>
       </div>
     </form>
+  );
+}
+
+// ---- 1099-MISC, for owners ----
+
+/** Rent a manager collects for an owner is reported to that owner: who needs a Form 1099-MISC, and whose W-9 is missing. */
+export function Owner1099Report() {
+  const [year, setYear] = useState(() => defaultTaxYear());
+  const report = useOwners1099(year);
+  const members = useMembers();
+  const [editing, setEditing] = useState<string | null>(null);
+  const name = (subject: string) => (Array.isArray(members.data) ? members.data.find((m) => m.subject === subject)?.email : undefined) ?? subject;
+  const r = report.data;
+  return (
+    <section className="panel">
+      <div className="toolbar">
+        <YearField year={year} onChange={setYear} />
+        <Downloads path="owner-1099" query={{ year: String(year) }} />
+      </div>
+      {report.isPending && <Loading />}
+      {report.isError && <ErrorBox error={report.error} />}
+      {r && (
+        <>
+          <div className="stats">
+            <Stat label={r.complete ? "Forms to send" : "Forms to send so far"} value={r.toSend} />
+            <Stat label="To report" value={money(r.toReport, "USD")} />
+            <Stat label="To owners by" value={date(r.dueOn)} hint={`To the IRS by ${date(r.filePaperBy)} on paper, ${date(r.fileOnlineBy)} online`} />
+          </div>
+          <p className="muted small">
+            If you manage a property for someone else, you report the rent you collected for them on Form 1099-MISC, box 1: the full amount, before
+            your fee and repairs. It's needed from {money(r.limit, "USD")} a year, and not for corporations or for yourself. To help you fill in the forms,
+            not tax advice.
+          </p>
+          {!r.limitSure && <p className="notice warn small">The IRS adjusts this limit each year. Check the one for {r.year} on irs.gov.</p>}
+          {!r.complete && (
+            <p className="notice warn small">
+              {r.through ? `Counted to ${date(r.through)}. ` : `No statements approved for ${r.year} yet. `}
+              Approve <Link to="/owner-payouts">owner statements</Link> to {date(`${r.year}-12-31`)} for the whole year.
+            </p>
+          )}
+          {r.owners.length > 0 && (
+            <table>
+              <thead>
+                <tr>
+                  <th>Owner</th>
+                  <th className="num">Rent collected</th>
+                  <th>1099-MISC</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {r.owners.map((o) => (
+                  <Fragment key={o.owner}>
+                    <tr>
+                      <td>
+                        {name(o.owner)}
+                        {o.legalName && (
+                          <div className="muted small">
+                            {o.legalName}
+                            {o.w9ReceivedOn ? ` · W-9 received ${date(o.w9ReceivedOn)}` : ""}
+                          </div>
+                        )}
+                      </td>
+                      <td className="num">{money(o.collected, "USD")}</td>
+                      <td>
+                        <span className={`badge ${WORDS[o.status].tone}`}>{WORDS[o.status].text}</span>
+                      </td>
+                      <td className="actions-cell">
+                        <button className="button small" onClick={() => setEditing(editing === o.owner ? null : o.owner)}>
+                          W-9 details
+                        </button>
+                      </td>
+                    </tr>
+                    {editing === o.owner && (
+                      <tr className="subrow">
+                        <td colSpan={4}>
+                          <OwnerW9 owner={o} onDone={() => setEditing(null)} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+    </section>
   );
 }
