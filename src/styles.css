@@ -533,3 +533,8 @@ tr.muted td { color: var(--muted); }
 @media (forced-colors: active) {
   .chart i, .chart-month b { forced-color-adjust: none; }
 }
+
+/* A short account: what came in and what went out */
+.ledger { max-width: 32rem; }
+.notice.stack { align-items: flex-start; }
+.ledger tfoot tr:first-child td { font-weight: 650; }

@@ -63,6 +63,10 @@ export interface OwnerHome {
   openRepairs: HomeItem[];
   repairCostsThisYear?: Money;
   letters: HomeItem[];
+  /** Owed on approved statements; missing before the first one. */
+  payoutBalance?: Money;
+  payoutOnItsWay?: Money;
+  payoutAccount?: boolean;
 }
 
 export interface TenantLease {

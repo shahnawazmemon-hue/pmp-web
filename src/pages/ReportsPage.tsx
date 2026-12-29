@@ -7,9 +7,9 @@ import { date, firstOfYear, money, moneyByCurrency, today } from "../lib/format"
 import { BudgetReport } from "./BudgetReport";
 import { Downloads } from "./Downloads";
 import { OwnerLetterPanel } from "./OwnerLetterPanel";
-import { ScheduleEReport, Vendor1099Report } from "./TaxReports";
+import { Owner1099Report, ScheduleEReport, Vendor1099Report } from "./TaxReports";
 
-type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement" | "budget" | "schedule-e" | "vendor-1099";
+type Report = "rent-roll" | "delinquency" | "income-statement" | "owner-statement" | "budget" | "schedule-e" | "vendor-1099" | "owner-1099";
 
 const TITLES: Record<Report, string> = {
   "rent-roll": "Rent roll",
@@ -18,13 +18,14 @@ const TITLES: Record<Report, string> = {
   "owner-statement": "Owner statement",
   budget: "Budget",
   "schedule-e": "Taxes: Schedule E",
-  "vendor-1099": "Taxes: 1099s",
+  "vendor-1099": "Taxes: vendor 1099s",
+  "owner-1099": "Taxes: owner 1099s",
 };
 
 export function ReportsPage() {
   const { isStaff, canManage } = useOrg();
   const available: Report[] = isStaff
-    ? ["rent-roll", "delinquency", "income-statement", "owner-statement", "budget", "schedule-e", "vendor-1099"]
+    ? ["rent-roll", "delinquency", "income-statement", "owner-statement", "budget", "schedule-e", "vendor-1099", ...(canManage ? (["owner-1099"] as const) : [])]
     : ["owner-statement", "schedule-e"];
   const [report, setReport] = useState<Report>(available[0]!);
 
@@ -47,6 +48,7 @@ export function ReportsPage() {
       {report === "budget" && <BudgetReport />}
       {report === "schedule-e" && <ScheduleEReport />}
       {report === "vendor-1099" && <Vendor1099Report />}
+      {report === "owner-1099" && <Owner1099Report />}
       {report === "owner-statement" && canManage && <OwnerLetterPanel currency="USD" />}
     </>
   );
@@ -306,7 +308,7 @@ function OwnerReport() {
           <div className="stats">
             <Stat label="Net, owner's share" value={money(data.net, data.currency)} />
             <Stat label="Collected" value={money(data.collected, data.currency)} hint="Includes deposits received" />
-            <Stat label="Distributed" value={money(data.distributions, data.currency)} hint="Owner payouts are not built yet" />
+            <Stat label="Distributed" value={money(data.distributions, data.currency)} hint="Paid to the owner" />
           </div>
           <table>
             <thead>

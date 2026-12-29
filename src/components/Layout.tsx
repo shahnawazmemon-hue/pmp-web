@@ -16,6 +16,8 @@ interface Item {
   icon: IconName;
   end?: boolean;
   staff?: boolean;
+  /** Managers and admins only. */
+  manage?: boolean;
   /** Only for the platform's reviewers of marketplace providers. */
   platform?: boolean;
 }
@@ -25,7 +27,13 @@ const NEW_ORG = "__new";
 /** The menu, in the groups people think in. */
 const GROUPS: { title?: string; items: Item[] }[] = [
   { items: [{ to: "/", name: "Home", icon: "overview", end: true }, { to: "/inbox", name: "Inbox", icon: "inbox" }] },
-  { title: "Portfolio", items: [{ to: "/portfolio", name: "Properties", icon: "properties", staff: true }] },
+  {
+    title: "Portfolio",
+    items: [
+      { to: "/portfolio", name: "Properties", icon: "properties", staff: true },
+      { to: "/owner-payouts", name: "Owner payouts", icon: "bills", manage: true },
+    ],
+  },
   {
     title: "Operations",
     items: [
@@ -84,6 +92,8 @@ const PLACES: Record<string, [string, string]> = {
   inbox: ["", "Inbox"],
   portfolio: ["Portfolio", "Properties"],
   properties: ["Portfolio", "Properties"],
+  "owner-payouts": ["Portfolio", "Owner payouts"],
+  "my-properties": ["", "My property income"],
   leases: ["Operations", "Leases"],
   "tour-requests": ["Operations", "Prospects"],
   applications: ["Operations", "Prospects"],
@@ -103,7 +113,7 @@ const PLACES: Record<string, [string, string]> = {
 
 export function Layout() {
   const auth = useAuth();
-  const { org, memberships, switchTo, isStaff } = useOrg();
+  const { org, memberships, switchTo, isStaff, canManage } = useOrg();
   const profile = auth.user?.profile;
   const unread = useUnread().data ?? 0;
   const risk = useRiskCounts(isStaff).data;
@@ -123,7 +133,7 @@ export function Layout() {
   const [section, page] = PLACES[first] ?? ["", ""];
   const deeper = location.pathname.split("/").filter(Boolean).length > 1;
   const reviewer = useMarketplaceAdmin().data === true;
-  const visible = (i: Item) => (i.platform ? reviewer : isStaff || !i.staff);
+  const visible = (i: Item) => (i.platform ? reviewer : i.manage ? canManage : isStaff || !i.staff);
   const household = org.kind === "HOUSEHOLD";
 
   return (
